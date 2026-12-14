@@ -30,8 +30,9 @@ namespace HubeSoft.Backup
             "  /geaendert            nur geänderte und neue Dateien kopieren.\r\n" +
             "  /laufwerksordner      im Ziel je Laufwerk ein Ordner (Disk_C ...).\r\n" +
             "  /archivbit            Archivbit auswerten und danach zurücksetzen.\r\n" +
-            "  /ordnerzeit           Erstellzeit der Ordner aus der Quelle übernehmen (Standard).\r\n" +
-            "  /keineordnerzeit      Ordner im Ziel behalten ihre eigene Erstellzeit.\r\n" +
+            "  /ordnerzeit           Datum der Ordner (erstellt, geändert) aus der Quelle\r\n" +
+            "                        übernehmen (Standard).\r\n" +
+            "  /keineordnerzeit      Datum der Ordner nicht übernehmen.\r\n" +
             "  /fehlergrenze <n>     Abbruch nach mehr als n Fehlern (Standard 1000).\r\n" +
             "  /wiederholungen <n>   erneute Versuche je Datei nach einem Fehler, 0-100\r\n" +
             "                        (Standard 1).\r\n" +
@@ -162,7 +163,7 @@ namespace HubeSoft.Backup
             if (mode != null) Job.Mode = mode.Value;
             if (driveFolders) Job.DriveFolders = true;
             if (archiveBit) Job.UseArchiveBit = true;
-            if (folderTime != null) Job.KeepFolderCreationTime = folderTime.Value;
+            if (folderTime != null) Job.KeepFolderTimes = folderTime.Value;
             if (errorLimit != null) Job.ErrorLimit = errorLimit.Value;
             if (retries != null) Job.Retries = retries.Value;
 

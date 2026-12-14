@@ -280,47 +280,78 @@ namespace HubeSoft.Backup.Tests
         [Theory]
         [InlineData(true)]
         [InlineData(false)]
-        public void Erstellzeit_der_Ordner_wird_auf_Wunsch_uebernommen(bool keep)
+        public void Datum_der_Ordner_wird_auf_Wunsch_uebernommen(bool keep)
         {
             Write(@"Alt\Unter\a.txt", "A");
-            var altZeit = new DateTime(2001, 2, 3, 4, 5, 6, DateTimeKind.Utc);
-            var unterZeit = new DateTime(2005, 6, 7, 8, 9, 10, DateTimeKind.Utc);
-            var quellZeit = new DateTime(1999, 1, 2, 3, 4, 5, DateTimeKind.Utc);
-            Directory.SetCreationTimeUtc(Path.Combine(src, "Alt"), altZeit);
-            Directory.SetCreationTimeUtc(Path.Combine(src, @"Alt\Unter"), unterZeit);
-            Directory.SetCreationTimeUtc(src, quellZeit);
+            var alt = (C: new DateTime(2001, 2, 3, 4, 5, 6, DateTimeKind.Utc), M: new DateTime(2001, 3, 3, 4, 5, 6, DateTimeKind.Utc));
+            var unter = (C: new DateTime(2005, 6, 7, 8, 9, 10, DateTimeKind.Utc), M: new DateTime(2006, 6, 7, 8, 9, 10, DateTimeKind.Utc));
+            var quelle = (C: new DateTime(1999, 1, 2, 3, 4, 5, DateTimeKind.Utc), M: new DateTime(1999, 5, 2, 3, 4, 5, DateTimeKind.Utc));
+            void Setze(string dir, (DateTime C, DateTime M) t)
+            {
+                Directory.SetCreationTimeUtc(dir, t.C);
+                Directory.SetLastWriteTimeUtc(dir, t.M);
+            }
+            Setze(Path.Combine(src, "Alt"), alt);
+            Setze(Path.Combine(src, @"Alt\Unter"), unter);
+            Setze(src, quelle);
 
-            // Quelle ist der Unterordner „Alt“: „quelle“ darüber wird im Ziel mit angelegt
-            var job = new BackupJob { Target = dst, KeepFolderCreationTime = keep };
+            // Quelle ist der Unterordner „Alt“: „quelle“ darüber wird im Ziel mit angelegt.
+            // In „Unter“ wird eine Datei kopiert – das darf die Änderungszeit am Ende nicht verfälschen.
+            var job = new BackupJob { Target = dst, KeepFolderTimes = keep };
             job.Sources.Add(new BackupSource(Path.Combine(src, "Alt"), true));
             Assert.True(Run(job).Success);
 
-            DateTime Zeit(string rel) => Directory.GetCreationTimeUtc(job.MapToTarget(Path.Combine(src, rel)));
+            (DateTime C, DateTime M) Ziel(string dir)
+            {
+                string d = job.MapToTarget(dir);
+                return (Directory.GetCreationTimeUtc(d), Directory.GetLastWriteTimeUtc(d));
+            }
             if (keep)
             {
-                Assert.Equal(altZeit, Zeit("Alt"));
-                Assert.Equal(unterZeit, Zeit(@"Alt\Unter"));
-                Assert.Equal(quellZeit, Directory.GetCreationTimeUtc(job.MapToTarget(src)));
+                Assert.Equal(alt, Ziel(Path.Combine(src, "Alt")));
+                Assert.Equal(unter, Ziel(Path.Combine(src, @"Alt\Unter")));
+                Assert.Equal(quelle, Ziel(src));
             }
             else
             {
-                Assert.NotEqual(altZeit, Zeit("Alt"));
-                Assert.NotEqual(unterZeit, Zeit(@"Alt\Unter"));
+                Assert.NotEqual(alt.C, Ziel(Path.Combine(src, "Alt")).C);
+                Assert.NotEqual(unter.M, Ziel(Path.Combine(src, @"Alt\Unter")).M);
             }
         }
 
         [Fact]
-        public void Erstellzeit_wird_auch_bei_vorhandenem_Zielordner_und_Einzeldatei_gesetzt()
+        public void Datum_wird_bei_vorhandenem_Zielordner_und_Einzeldatei_gesetzt()
         {
             string f = Write(@"Ordner\b.txt", "B");
-            var zeit = new DateTime(2010, 10, 10, 10, 10, 10, DateTimeKind.Utc);
-            Directory.SetCreationTimeUtc(Path.Combine(src, "Ordner"), zeit);
+            var c = new DateTime(2010, 10, 10, 10, 10, 10, DateTimeKind.Utc);
+            var m = new DateTime(2011, 11, 11, 11, 11, 11, DateTimeKind.Utc);
+            Directory.SetCreationTimeUtc(Path.Combine(src, "Ordner"), c);
+            Directory.SetLastWriteTimeUtc(Path.Combine(src, "Ordner"), m);
             var job = new BackupJob { Target = dst };
             job.Sources.Add(new BackupSource(f, false));
-            Directory.CreateDirectory(job.MapToTarget(Path.Combine(src, "Ordner")));   // schon von früher vorhanden
+            string ziel = job.MapToTarget(Path.Combine(src, "Ordner"));
+            Directory.CreateDirectory(ziel);   // schon von früher vorhanden
 
             Assert.True(Run(job).Success);
-            Assert.Equal(zeit, Directory.GetCreationTimeUtc(job.MapToTarget(Path.Combine(src, "Ordner"))));
+            Assert.Equal(c, Directory.GetCreationTimeUtc(ziel));
+            Assert.Equal(m, Directory.GetLastWriteTimeUtc(ziel));
+        }
+
+        [Fact]
+        public void Aenderungsdatum_wird_nach_erneutem_Kopieren_wiederhergestellt()
+        {
+            Write(@"Ordner\a.txt", "A");
+            BackupJob job = Job();
+            Assert.True(Run(job).Success);
+
+            // neue Datei im Quellordner – danach dessen Datum wieder auf alt setzen
+            Write(@"Ordner\neu.txt", "N");
+            var m = new DateTime(2012, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+            Directory.SetLastWriteTimeUtc(Path.Combine(src, "Ordner"), m);
+
+            BackupResult r = Run(job);
+            Assert.Equal(1, r.Copied);
+            Assert.Equal(m, Directory.GetLastWriteTimeUtc(Mapped(job, "Ordner")));
         }
 
         [Fact]

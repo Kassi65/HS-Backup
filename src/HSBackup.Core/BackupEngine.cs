@@ -193,6 +193,15 @@ namespace HubeSoft.Backup
 
         private void Process(SourceResult sr)
         {
+            // Quellordner, deren Zeitstempel im Ziel übernommen werden – erst am Ende, denn jedes
+            // Kopieren in einen Ordner setzt dessen Änderungszeit neu.
+            var folders = new List<string>();
+            try { ProcessSource(sr, folders); }
+            finally { ApplyFolderTimes(folders); }
+        }
+
+        private void ProcessSource(SourceResult sr, List<string> folders)
+        {
             BackupSource source = sr.Source;
             string srcPath;
             try { srcPath = Path.GetFullPath(source.Path); }
@@ -209,7 +218,7 @@ namespace HubeSoft.Backup
                 string dstDir = Path.GetDirectoryName(job.MapToTarget(srcPath));
                 try { Directory.CreateDirectory(LongPath.Of(dstDir)); }
                 catch (Exception ex) when (IsIoError(ex)) { AddError(sr, dstDir, "Zielordner kann nicht angelegt werden: " + ex.Message); return; }
-                KeepFolderAndParentTimes(Path.GetDirectoryName(srcPath));
+                AddFolderAndParents(folders, Path.GetDirectoryName(srcPath));
                 CopyIfNeeded(sr, fi, srcPath, Path.Combine(dstDir, fi.Name));
                 return;
             }
@@ -226,8 +235,8 @@ namespace HubeSoft.Backup
                     AddError(sr, dstDir, "Zielordner kann nicht angelegt werden: " + ex.Message);
                     continue;
                 }
-                if (first) { KeepFolderAndParentTimes(Path.GetDirectoryName(dir)); first = false; }
-                KeepCreationTime(dir, dstDir);
+                if (first) { AddFolderAndParents(folders, Path.GetDirectoryName(dir)); first = false; }
+                folders.Add(dir);
 
                 List<FileInfo> files;
                 try { files = new DirectoryInfo(LongPath.Of(dir)).EnumerateFiles().ToList(); }
@@ -273,34 +282,39 @@ namespace HubeSoft.Backup
         }
 
         /// <summary>
-        /// Übernimmt die Erstellzeit eines Quellordners für seinen Zielordner (Option „Erstellzeit der Ordner
-        /// übernehmen“). Laufwerks- und Freigabewurzeln bleiben unberührt; Fehler (z. B. Ziel unterstützt
-        /// keine Erstellzeit) sind kein Backup-Fehler.
+        /// Übernimmt Erstell- und Änderungszeit der Quellordner für ihre Zielordner (Option
+        /// „Zeitstempel der Ordner übernehmen“). Laufwerks- und Freigabewurzeln bleiben unberührt; Fehler
+        /// sind kein Backup-Fehler. Manche Ziele (z. B. NAS mit Samba) speichern keine Erstellzeit und
+        /// zeigen stattdessen die Änderungszeit an – deshalb wird die Änderungszeit zuletzt gesetzt.
         /// </summary>
-        private void KeepCreationTime(string srcDir, string dstDir)
+        private void ApplyFolderTimes(List<string> folders)
         {
-            if (!job.KeepFolderCreationTime) return;
-            try
+            if (!job.KeepFolderTimes) return;
+            for (int i = folders.Count - 1; i >= 0; i--)
             {
-                if (string.Equals(Path.GetPathRoot(srcDir)?.TrimEnd('\\'), srcDir.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)) return;
-                DateTime t = Directory.GetCreationTimeUtc(LongPath.Of(srcDir));
-                if (Directory.GetCreationTimeUtc(LongPath.Of(dstDir)) != t)
-                    Directory.SetCreationTimeUtc(LongPath.Of(dstDir), t);
+                string srcDir = folders[i];
+                try
+                {
+                    if (string.Equals(Path.GetPathRoot(srcDir)?.TrimEnd('\\'), srcDir.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)) continue;
+                    var src = new DirectoryInfo(LongPath.Of(srcDir));
+                    var dst = new DirectoryInfo(LongPath.Of(job.MapToTarget(srcDir)));
+                    if (!src.Exists || !dst.Exists) continue;
+                    if (dst.CreationTimeUtc != src.CreationTimeUtc) dst.CreationTimeUtc = src.CreationTimeUtc;
+                    if (dst.LastWriteTimeUtc != src.LastWriteTimeUtc) dst.LastWriteTimeUtc = src.LastWriteTimeUtc;
+                }
+                catch (Exception ex) when (IsIoError(ex)) { }
             }
-            catch (Exception ex) when (IsIoError(ex)) { }
         }
 
         /// <summary>
         /// Die übergeordneten Ordner einer Quelle werden im Ziel mit angelegt – auch sie erhalten ihre
-        /// Erstellzeit (<paramref name="dir"/> selbst und alle darüber bis unterhalb der Wurzel).
+        /// Zeitstempel (<paramref name="dir"/> selbst und alle darüber bis unterhalb der Wurzel).
         /// </summary>
-        private void KeepFolderAndParentTimes(string dir)
+        private static void AddFolderAndParents(List<string> folders, string dir)
         {
-            if (!job.KeepFolderCreationTime) return;
             while (!string.IsNullOrEmpty(dir) && Path.GetDirectoryName(dir) != null)
             {
-                string dst = job.MapToTarget(dir);
-                if (Directory.Exists(LongPath.Of(dst))) KeepCreationTime(dir, dst);
+                folders.Add(dir);
                 dir = Path.GetDirectoryName(dir);
             }
         }

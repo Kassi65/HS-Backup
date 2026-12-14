@@ -1,4 +1,4 @@
-﻿HS-Backup 2.2.0
+﻿HS-Backup 2.2.1
 ===============
 HubeSoft – MIT-Lizenz – https://hubesoft.de
 
@@ -59,10 +59,13 @@ Laufwerksbuchstaben als Ordner (Disk_C):
 Archivbit auswerten und danach zurücksetzen:
   Kopiert zusätzlich alle Dateien, deren Archivbit gesetzt ist, und setzt
   es nach dem Kopieren zurück.
-Erstellzeit der Ordner aus der Quelle übernehmen (Standard: ein):
-  Die Ordner im Ziel erhalten dieselbe Erstellzeit wie die Ordner in der
-  Quelle – auch bereits vorhandene Ordner früherer Sicherungen. Ist die
-  Option aus, tragen neu angelegte Ordner die Zeit der ersten Sicherung.
+Datum der Ordner (erstellt, geändert) aus der Quelle übernehmen (Standard: ein):
+  Die Ordner im Ziel erhalten dieselbe Erstell- und Änderungszeit wie die
+  Ordner in der Quelle – auch bereits vorhandene Ordner früherer
+  Sicherungen. Ist die Option aus, tragen die Ordner die Zeit der Sicherung.
+  Hinweis: Manche Netzlaufwerke (z. B. FRITZ!Box-NAS) speichern keine
+  Erstellzeit; dort wird nur das Änderungsdatum übernommen, das der
+  Explorer dann auch als Erstelldatum anzeigt.
 Fehlergrenze:
   Dateien, die nicht gelesen werden können (z. B. weil sie geöffnet sind),
   werden übersprungen und im Protokoll aufgeführt. Treten mehr Fehler als
@@ -136,9 +139,9 @@ können direkt angegeben werden – eine .bu-Datei ist nicht nötig:
   /geaendert            nur geänderte und neue Dateien kopieren
   /laufwerksordner      im Ziel je Laufwerk ein Ordner (Disk_C ...)
   /archivbit            Archivbit auswerten und danach zurücksetzen
-  /ordnerzeit           Erstellzeit der Ordner aus der Quelle übernehmen
-                        (Standard)
-  /keineordnerzeit      Erstellzeit der Ordner nicht übernehmen
+  /ordnerzeit           Datum der Ordner (erstellt, geändert) aus der Quelle
+                        übernehmen (Standard)
+  /keineordnerzeit      Datum der Ordner nicht übernehmen
   /fehlergrenze <n>     Abbruch nach mehr als n Fehlern (Standard 1000)
   /wiederholungen <n>   erneute Versuche je Datei nach einem Fehler, 0-100
                         (Standard 1)
@@ -166,6 +169,9 @@ Quelltext und Downloads: https://github.com/Kassi65/HS-Backup
 
 Versionen
 ---------
+2.2.1  Die Ordner im Ziel erhalten jetzt auch das Änderungsdatum der Quelle
+       (das zeigt der Explorer an). Wirkt auch auf Netzlaufwerken ohne
+       Erstellzeit, z. B. FRITZ!Box-NAS.
 2.2.0  Neue Option "Erstellzeit der Ordner aus der Quelle übernehmen"
        (Standard: ein; Befehlszeile /ordnerzeit bzw. /keineordnerzeit).
 2.1.0  Befehlszeilenprogramm HS-Backup-cli.exe: Backup ohne Fenster, Quellen

@@ -89,7 +89,7 @@ namespace HubeSoft.Backup
         private readonly Label lblOptions = new Label { Text = "Optionen:", AutoSize = true };
         private readonly CheckBox chkDrive = new CheckBox { Text = "Laufwerks&buchstaben als Ordner (Disk_C)", AutoSize = true };
         private readonly CheckBox chkArchive = new CheckBox { Text = "Arch&ivbit auswerten und danach zurücksetzen", AutoSize = true };
-        private readonly CheckBox chkFolderTime = new CheckBox { Text = "Erstellzeit der Ordner a&us der Quelle übernehmen", AutoSize = true, Checked = true };
+        private readonly CheckBox chkFolderTime = new CheckBox { Text = "Datum der Ordner (erstellt, geändert) a&us der Quelle übernehmen", AutoSize = true, Checked = true };
         private readonly Label lblLimit = new Label { Text = "&Fehlergrenze:", AutoSize = true };
         private readonly NumericUpDown numLimit = new NumericUpDown { Minimum = 1, Maximum = 1000000, Value = BackupJob.DefaultErrorLimit, ThousandsSeparator = true };
         private readonly Label lblLimitHint = new Label { Text = "Fehler – danach wird das Backup abgebrochen", AutoSize = true, UseMnemonic = false };
@@ -333,7 +333,7 @@ namespace HubeSoft.Backup
             chkArchive.AccessibleDescription = "Kopiert zusätzlich Dateien mit gesetztem Archivbit und setzt es danach zurück";
             chkFolderTime.Anchor = AnchorStyles.Left;
             chkFolderTime.Margin = Padding.Empty;
-            chkFolderTime.AccessibleDescription = "Ordner im Ziel erhalten dieselbe Erstellzeit wie in der Quelle, statt der Zeit der ersten Sicherung";
+            chkFolderTime.AccessibleDescription = "Ordner im Ziel erhalten dieselbe Erstell- und Änderungszeit wie in der Quelle, statt der Zeit der Sicherung";
 
             // Zeile 5: Fehlergrenze
             numLimit.Width = S(110);
@@ -820,7 +820,7 @@ namespace HubeSoft.Backup
                 rbChanged.Checked = job.Mode == CopyMode.NurGeaenderte;
                 chkDrive.Checked = job.DriveFolders;
                 chkArchive.Checked = job.UseArchiveBit;
-                chkFolderTime.Checked = job.KeepFolderCreationTime;
+                chkFolderTime.Checked = job.KeepFolderTimes;
                 numLimit.Value = Math.Max(numLimit.Minimum, Math.Min(numLimit.Maximum, job.ErrorLimit));
                 numRetries.Value = Math.Max(numRetries.Minimum, Math.Min(numRetries.Maximum, job.Retries));
                 dirty = false;
@@ -846,7 +846,7 @@ namespace HubeSoft.Backup
                 Mode = rbAll.Checked ? CopyMode.Alle : CopyMode.NurGeaenderte,
                 DriveFolders = chkDrive.Checked,
                 UseArchiveBit = chkArchive.Checked,
-                KeepFolderCreationTime = chkFolderTime.Checked,
+                KeepFolderTimes = chkFolderTime.Checked,
                 ErrorLimit = (int)numLimit.Value,
                 Retries = (int)numRetries.Value,
             };

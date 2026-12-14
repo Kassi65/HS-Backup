@@ -97,8 +97,8 @@ namespace HubeSoft.Backup.Tests
         public void Ordner_Erstellzeit_wird_gelesen_und_geschrieben(string text, bool expected)
         {
             BackupJob job = BackupJob.Parse(text);
-            Assert.Equal(expected, job.KeepFolderCreationTime);
-            Assert.Equal(expected, BackupJob.Parse(job.Serialize()).KeepFolderCreationTime);
+            Assert.Equal(expected, job.KeepFolderTimes);
+            Assert.Equal(expected, BackupJob.Parse(job.Serialize()).KeepFolderTimes);
             Assert.Contains($"#OrdnerErstellzeit = {(expected ? 1 : 0)}\r\n", job.Serialize());
         }
 

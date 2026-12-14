@@ -64,7 +64,7 @@ namespace HubeSoft.Backup
     /// #ArchivBit = 0         (Archivbit auswerten und zurücksetzen)
     /// #Fehlergrenze = 1000   (neu in 2.0)
     /// #Wiederholungen = 1    (erneute Versuche je Datei nach einem Fehler, 0–100; neu in 2.1)
-    /// #OrdnerErstellzeit = 1 (Erstellzeit der Ordner aus der Quelle übernehmen; neu in 2.2)
+    /// #OrdnerErstellzeit = 1 (Erstell- und Änderungszeit der Ordner aus der Quelle übernehmen; neu in 2.2)
     /// C:\Daten\*.*           (Ordner samt Unterordnern)
     /// C:\Pfad\datei.txt      (einzelne Datei)
     /// </code>
@@ -83,8 +83,8 @@ namespace HubeSoft.Backup
         public CopyMode Mode { get; set; } = CopyMode.NurGeaenderte;
         public bool DriveFolders { get; set; }
         public bool UseArchiveBit { get; set; }
-        /// <summary>Ordner im Ziel erhalten die Erstellzeit des Quellordners (Standard: ein).</summary>
-        public bool KeepFolderCreationTime { get; set; } = true;
+        /// <summary>Ordner im Ziel erhalten Erstell- und Änderungszeit des Quellordners (Standard: ein; Schlüssel „OrdnerErstellzeit“ aus 2.2.0 beibehalten).</summary>
+        public bool KeepFolderTimes { get; set; } = true;
         public int ErrorLimit { get; set; } = DefaultErrorLimit;
 
         private int retries = DefaultRetries;
@@ -175,7 +175,7 @@ namespace HubeSoft.Backup
                     if (int.TryParse(value, out int limit) && limit > 0) ErrorLimit = limit;
                     break;
                 case "OrdnerErstellzeit":
-                    KeepFolderCreationTime = ParseBool(value);
+                    KeepFolderTimes = ParseBool(value);
                     break;
                 case "Wiederholungen":
                     if (int.TryParse(value, out int retry)) Retries = retry;
@@ -202,7 +202,7 @@ namespace HubeSoft.Backup
             sb.Append("#ArchivBit = ").Append(UseArchiveBit ? 1 : 0).Append("\r\n");
             sb.Append("#Fehlergrenze = ").Append(ErrorLimit).Append("\r\n");
             sb.Append("#Wiederholungen = ").Append(Retries).Append("\r\n");
-            sb.Append("#OrdnerErstellzeit = ").Append(KeepFolderCreationTime ? 1 : 0).Append("\r\n");
+            sb.Append("#OrdnerErstellzeit = ").Append(KeepFolderTimes ? 1 : 0).Append("\r\n");
             foreach (BackupSource s in Sources) sb.Append(s.ToLine()).Append("\r\n");
             return sb.ToString();
         }

@@ -1,4 +1,4 @@
-﻿HS-Backup 2.2.1
+﻿HS-Backup 2.3.0
 ===============
 HubeSoft – MIT-Lizenz – https://hubesoft.de
 
@@ -6,6 +6,13 @@ Sichert Ordner (samt Unterordnern) und einzelne Dateien in einen Zielordner –
 z. B. auf eine externe Festplatte, einen USB-Stick oder ein Netzlaufwerk. Die
 Sicherung ist eine einfache Kopie mit derselben Ordnerstruktur; gesicherte
 Dateien lassen sich jederzeit mit dem Explorer zurückkopieren.
+
+Das Besondere ist die Geschwindigkeit: HS-Backup kopiert mehrere Dateien
+gleichzeitig und liest jeden Ordner nur einmal. Im Test (4.040 Dateien,
+537 MB) sicherte HS-Backup mehr als doppelt so schnell wie Robocopy und
+rund siebenmal so schnell wie der Windows-Explorer; auf ein Netzlaufwerk
+(NAS) ein Drittel schneller als Robocopy. Alle Messwerte stehen unter
+https://github.com/Kassi65/HS-Backup#geschwindigkeit
 
 Installation
 ------------
@@ -75,13 +82,19 @@ Wiederholungen bei Fehlern:
   kurz getrennt), wird sie nach einer Sekunde erneut versucht – so oft wie
   angegeben (0 bis 100, Standard 1). Erst wenn alle Versuche scheitern,
   zählt das als Fehler.
+Gleichzeitige Kopien:
+  So viele Dateien kopiert HS-Backup gleichzeitig (1 bis 32, Standard 4).
+  Mehr beschleunigt SSDs und Netzlaufwerke; für klassische Festplatten
+  (mit drehender Scheibe) ist 1 oft am schnellsten.
 
 Hinweise
 --------
 - Im Ziel werden keine Dateien gelöscht: Was in der Quelle gelöscht wurde,
   bleibt in der Sicherung erhalten.
-- Es bleiben keine halb kopierten Dateien zurück: Kopiert wird zuerst in
-  eine Hilfsdatei (*.hsbu-part), die erst danach umbenannt wird.
+- Es bleiben keine halb kopierten Dateien zurück: Wird ein Lauf
+  abgebrochen, entfernt HS-Backup die gerade kopierte Datei wieder. Eine
+  schon vorhandene Datei im Ziel wird erst ersetzt, wenn die neue Fassung
+  vollständig kopiert ist (Hilfsdatei *.hsbu-part).
 - Änderungs- und Erstelldatum der Dateien bleiben erhalten; schreibgeschützte
   Dateien im Ziel werden überschrieben.
 - Übersprungen werden Papierkorb, "System Volume Information", Verknüpfungen
@@ -145,6 +158,7 @@ können direkt angegeben werden – eine .bu-Datei ist nicht nötig:
   /fehlergrenze <n>     Abbruch nach mehr als n Fehlern (Standard 1000)
   /wiederholungen <n>   erneute Versuche je Datei nach einem Fehler, 0-100
                         (Standard 1)
+  /parallel <n>         Dateien gleichzeitig kopieren, 1-32 (Standard 4)
   /speichern <Datei.bu> Auftrag als .bu-Datei speichern, ohne zu sichern
   /ruhig                keine Fortschrittsanzeige, nur das Ergebnis
   /?                    Hilfe
@@ -169,6 +183,10 @@ Quelltext und Downloads: https://github.com/Kassi65/HS-Backup
 
 Versionen
 ---------
+2.3.0  Deutlich schnellere Sicherung: mehrere Dateien werden gleichzeitig
+       kopiert (neue Option "Gleichzeitige Kopien", 1 bis 32, Standard 4;
+       Befehlszeile /parallel), jeder Ordner wird nur einmal gelesen und
+       große Dateien werden am Windows-Dateicache vorbei kopiert.
 2.2.1  Die Ordner im Ziel erhalten jetzt auch das Änderungsdatum der Quelle
        (das zeigt der Explorer an). Wirkt auch auf Netzlaufwerken ohne
        Erstellzeit, z. B. FRITZ!Box-NAS.

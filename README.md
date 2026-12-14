@@ -1,6 +1,8 @@
 # HS-Backup
 
-Einfaches Backup für Windows: Ordner (samt Unterordnern) und einzelne Dateien werden in einen Zielordner gespiegelt – auf eine externe Festplatte, einen USB-Stick oder ein Netzlaufwerk. Die Sicherung ist eine normale Kopie mit derselben Ordnerstruktur und lässt sich jederzeit mit dem Explorer zurückkopieren.
+**Das schnelle Backup für Windows.** HS-Backup sichert Ordner und Dateien **mehr als doppelt so schnell wie Robocopy** und **rund siebenmal so schnell wie der Windows-Explorer** – auf eine externe Festplatte, einen USB-Stick oder ein Netzlaufwerk ([Messwerte](#geschwindigkeit)). Dafür kopiert es mehrere Dateien gleichzeitig, liest jeden Ordner nur einmal und schiebt große Dateien am Windows-Dateicache vorbei.
+
+Die Sicherung ist eine normale Kopie mit derselben Ordnerstruktur und lässt sich jederzeit mit dem Explorer zurückkopieren. Folgeläufe kopieren nur, was neu ist oder sich geändert hat.
 
 <p>
   <img src="docs/screenshot-hell.png" alt="HS-Backup in heller Darstellung nach einem Backup-Lauf" width="49%">
@@ -13,6 +15,7 @@ Einfaches Backup für Windows: Ordner (samt Unterordnern) und einzelne Dateien w
 - Nur geänderte und neue Dateien kopieren (Standard) oder immer alle
 - Optional je Laufwerk ein eigener Ordner (`Disk_C` …) und Auswertung des Archivbits
 - Datum der Ordner (Erstell- und Änderungszeit) wird aus der Quelle übernommen (abschaltbar)
+- Kopiert mehrere Dateien gleichzeitig (Standard 4, einstellbar 1–32) mit der schnellen Windows-Kopierfunktion `CopyFile2`
 - Einstellbare Wiederholungen bei Fehlern (z. B. kurz gesperrte Dateien oder Netzwerkaussetzer)
 - Keine halb kopierten Dateien bei Abbruch; Zeitstempel bleiben erhalten; lange Pfade (> 260 Zeichen)
 - Ergebnis je Quelle in der Liste, ausführliches Protokoll je Lauf
@@ -22,6 +25,28 @@ Einfaches Backup für Windows: Ordner (samt Unterordnern) und einzelne Dateien w
 - Helle und dunkle Darstellung (folgt standardmäßig Windows), Windows-Kontrastdesigns
 - Barrierearm: Mindestkontrast nach WCAG 2.1 AA, Schrift folgt der Windows-Textgröße, vollständig per Tastatur bedienbar, Statusmeldungen für Screenreader
 - 64-Bit-Programm, keine Installation von Laufzeitumgebungen nötig
+
+## Geschwindigkeit
+
+Gemessen wurde das Sichern von **4.040 Dateien mit zusammen 537 MB** (4.000 kleine Dateien zu 1–64 KB in 220 Ordnern und 40 Dateien zu je 10 MB) – einmal in ein leeres Ziel (*Kopieren*) und danach ein zweites Mal ohne Änderungen (*Prüfen*: nur vergleichen, nichts kopieren). Nach jedem Lauf wurde kontrolliert, ob alle Dateien vollständig im Ziel liegen.
+
+| Programm | Kopieren lokal | Prüfen lokal | Kopieren NAS | Prüfen NAS |
+|---|---:|---:|---:|---:|
+| **HS-Backup** (Standard: 4 gleichzeitig) | **4,2 s** | 0,31 s | **109 s** | 2,0 s |
+| **HS-Backup** (8 gleichzeitig) | **4,1 s** | 0,30 s | **96 s** | 3,7 s |
+| Robocopy | 9,0 s | 0,18 s | 144 s | 1,3 s |
+| Robocopy `/MT:8` (8 Threads) | 4,7 s | 0,08 s | 82 s ⚠️ unvollständig | – |
+| Windows-Explorer | 31,0 s | 30,0 s¹ | Abbruch² | – |
+
+- **Lokal:** von einer NVMe-SSD auf eine zweite SSD (SATA) im selben PC unter Windows 11, Median aus drei Läufen. **NAS:** über das Heimnetz auf ein FRITZ!Box-NAS (Samba), je ein Lauf.
+- Robocopy lief mit den Optionen, die dem Verhalten von HS-Backup entsprechen: `/E /COPY:DAT /DCOPY:DAT /R:1 /W:1 /XJ /FFT`.
+- ⚠️ Robocopy `/MT:8` meldete beim NAS in zwei Messungen Fehler (Exitcode 9) und hatte **nicht alle Dateien kopiert**; erst ein weiterer Lauf holte sie nach. HS-Backup kopierte in jedem Lauf vollständig.
+- ¹ Der Explorer kann nicht „nur Geändertes“ kopieren und ersetzt beim zweiten Lauf alle Dateien.
+- ² Die Explorer-Kopie (Shell) zum NAS brach mit „Unerwarteter Netzwerkfehler“ ab.
+
+**Ergebnis:** Beim Kopieren ist HS-Backup lokal mehr als doppelt so schnell wie Robocopy in der Standardeinstellung, etwas schneller als Robocopy mit 8 Threads und rund siebenmal so schnell wie der Explorer. Zum NAS sichert HS-Backup ein Drittel schneller als Robocopy – und im Gegensatz zu Robocopy `/MT:8` vollständig. Beim reinen Prüfen eines unveränderten Bestands sind alle Programme außer dem Explorer in Sekundenbruchteilen bis wenigen Sekunden fertig.
+
+**Tipp:** Die Einstellung *Gleichzeitige Kopien* (Standard 4) lässt sich für SSDs und Netzlaufwerke erhöhen; für klassische Festplatten mit drehender Scheibe ist 1 oft am schnellsten.
 
 ## Download und Installation
 
@@ -74,6 +99,7 @@ HS-Backup-cli.exe /quelle <Pfad> [/quelle <Pfad> …] /ziel <Ordner> [Optionen]
 /keineordnerzeit      Datum der Ordner nicht übernehmen
 /fehlergrenze <n>     Abbruch nach mehr als n Fehlern (Standard 1000)
 /wiederholungen <n>   erneute Versuche je Datei nach einem Fehler, 0–100 (Standard 1)
+/parallel <n>         Dateien gleichzeitig kopieren, 1–32 (Standard 4)
 /speichern <Datei.bu> Auftrag als .bu-Datei speichern, ohne zu sichern
 /ruhig                keine Fortschrittsanzeige, nur das Ergebnis
 /?                    Hilfe
@@ -99,6 +125,7 @@ Strg+C bricht sauber ab (Exitcode `2`); die Exitcodes und Protokolle sind diesel
 #ArchivBit = 0         1 = Archivbit auswerten und zurücksetzen
 #Fehlergrenze = 1000
 #Wiederholungen = 1    erneute Versuche je Datei nach einem Fehler (0–100)
+#Parallel = 4          gleichzeitig kopierte Dateien (1–32)
 #OrdnerErstellzeit = 1 1 = Datum der Ordner (erstellt, geändert) aus der Quelle übernehmen
 C:\Users\Name\Documents\*.*
 C:\Users\Name\Desktop\Wichtig.txt

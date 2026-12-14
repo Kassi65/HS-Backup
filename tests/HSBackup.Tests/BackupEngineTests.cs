@@ -109,6 +109,24 @@ namespace HubeSoft.Backup.Tests
         }
 
         [Fact]
+        public void Erhaelt_Erstellzeit_Attribute_und_Zusatzdatenstroeme()
+        {
+            string a = Write("b.txt", "B");
+            var created = new DateTime(1998, 7, 6, 5, 4, 3, DateTimeKind.Utc);
+            File.SetCreationTimeUtc(a, created);
+            File.WriteAllText(LongPath.Of(a) + ":Zone.Identifier", "[ZoneTransfer]\r\nZoneId=3");   // Herkunftsmarkierung
+            File.SetAttributes(a, FileAttributes.Hidden | FileAttributes.Archive);
+            BackupJob job = Job();
+            Assert.True(Run(job).Success);
+
+            string z = Mapped(job, "b.txt");
+            Assert.Equal(created, File.GetCreationTimeUtc(z));
+            Assert.True((File.GetAttributes(z) & FileAttributes.Hidden) != 0);
+            Assert.Contains("ZoneId=3", File.ReadAllText(LongPath.Of(z) + ":Zone.Identifier"));
+            Assert.Equal("B", File.ReadAllText(z));
+        }
+
+        [Fact]
         public void Ueberschreibt_schreibgeschuetzte_Zieldatei()
         {
             string a = Write("a.txt", "neu");
@@ -352,6 +370,76 @@ namespace HubeSoft.Backup.Tests
             BackupResult r = Run(job);
             Assert.Equal(1, r.Copied);
             Assert.Equal(m, Directory.GetLastWriteTimeUtc(Mapped(job, "Ordner")));
+        }
+
+        [Theory]
+        [InlineData(1)]
+        [InlineData(4)]
+        [InlineData(16)]
+        public void Paralleles_Kopieren_ergibt_dasselbe_Ergebnis(int parallel)
+        {
+            for (int d = 0; d < 10; d++)
+                for (int i = 0; i < 30; i++)
+                    Write($@"Ordner{d}\Datei{i}.txt", new string('x', d * 100 + i));
+            BackupJob job = Job();
+            job.Parallel = parallel;
+
+            BackupResult r = Run(job);
+            Assert.True(r.Success, string.Join("; ", r.Errors.Select(e => e.Message)));
+            Assert.Equal(300, r.Checked);
+            Assert.Equal(300, r.Copied);
+            Assert.Equal(new string('x', 905), File.ReadAllText(Mapped(job, @"Ordner9\Datei5.txt")));
+            Assert.Empty(Directory.GetFiles(dst, "*" + BackupEngine.PartSuffix, SearchOption.AllDirectories));
+
+            Write(@"Ordner3\Datei7.txt", "geändert!");
+            BackupResult r2 = Run(job);
+            Assert.Equal(300, r2.Checked);
+            Assert.Equal(1, r2.Copied);
+        }
+
+        [Fact]
+        public void Fehlergrenze_gilt_auch_parallel_genau()
+        {
+            var locks = new List<FileStream>();
+            try
+            {
+                for (int i = 0; i < 12; i++)
+                    locks.Add(new FileStream(Write($"gesperrt{i:00}.txt", "x"), FileMode.Open, FileAccess.ReadWrite, FileShare.None));
+                BackupJob job = Job();
+                job.ErrorLimit = 3;
+                job.Retries = 0;
+                job.Parallel = 8;
+
+                BackupResult r = Run(job);
+                Assert.True(r.LimitReached);
+                Assert.Equal(4, r.ErrorCount);
+            }
+            finally { locks.ForEach(l => l.Dispose()); }
+        }
+
+        [Fact]
+        public void Abbruch_waehrend_paralleler_Kopie_hinterlaesst_keine_Hilfsdateien()
+        {
+            var big = new string('y', 2 * 1024 * 1024);
+            for (int i = 0; i < 40; i++) Write($"gross{i:00}.bin", big);
+            BackupJob job = Job();
+            job.Parallel = 8;
+            using (var cts = new CancellationTokenSource())
+            {
+                var progress = new SyncProgress(p => { if (p.Phase == BackupPhase.Kopieren) cts.Cancel(); });   // erste Meldung kommt nach der ersten Datei
+                BackupResult r = BackupEngine.Run(job, progress, cts.Token);
+                Assert.True(r.Canceled);
+                Assert.True(r.Copied < 40);
+            }
+            Assert.Empty(Directory.GetFiles(dst, "*" + BackupEngine.PartSuffix, SearchOption.AllDirectories));
+        }
+
+        /// <summary>Meldet Fortschritt sofort im Kopier-Thread (Progress&lt;T&gt; würde verzögert posten).</summary>
+        private sealed class SyncProgress : IProgress<BackupProgress>
+        {
+            private readonly Action<BackupProgress> action;
+            public SyncProgress(Action<BackupProgress> action) { this.action = action; }
+            public void Report(BackupProgress value) => action(value);
         }
 
         [Fact]

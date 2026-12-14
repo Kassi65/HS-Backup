@@ -102,6 +102,19 @@ namespace HubeSoft.Backup.Tests
             Assert.Contains($"#OrdnerErstellzeit = {(expected ? 1 : 0)}\r\n", job.Serialize());
         }
 
+        [Theory]
+        [InlineData("#Ziel = E:\\", 4)]
+        [InlineData("#Parallel = 1", 1)]
+        [InlineData("#Parallel = 16", 16)]
+        [InlineData("#Parallel = 99", 32)]
+        [InlineData("#Parallel = 0", 1)]
+        public void Parallel_wird_gelesen_und_begrenzt(string text, int expected)
+        {
+            BackupJob job = BackupJob.Parse(text);
+            Assert.Equal(expected, job.Parallel);
+            Assert.Equal(expected, BackupJob.Parse(job.Serialize()).Parallel);
+        }
+
         [Fact]
         public void Doppelte_Quellen_werden_ignoriert()
         {

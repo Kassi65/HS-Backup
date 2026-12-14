@@ -76,7 +76,16 @@ namespace HubeSoft.Backup.Tests
             Assert.Equal(expected, o.Job.Retries);
         }
 
+        [Fact]
+        public void Parallel_wird_uebernommen()
+        {
+            Assert.Equal(BackupJob.DefaultParallel, Parse("/quelle", @"C:\Ordner", "/ziel", @"E:\").Job.Parallel);
+            Assert.Equal(12, Parse("/quelle", @"C:\Ordner", "/ziel", @"E:\", "/parallel", "12").Job.Parallel);
+        }
+
         [Theory]
+        [InlineData("/parallel", "0")]
+        [InlineData("/parallel", "33")]
         [InlineData("/wiederholungen", "101")]
         [InlineData("/wiederholungen", "-1")]
         [InlineData("/wiederholungen", "oft")]

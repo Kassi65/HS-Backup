@@ -36,6 +36,8 @@ namespace HubeSoft.Backup
             "  /fehlergrenze <n>     Abbruch nach mehr als n Fehlern (Standard 1000).\r\n" +
             "  /wiederholungen <n>   erneute Versuche je Datei nach einem Fehler, 0-100\r\n" +
             "                        (Standard 1).\r\n" +
+            "  /parallel <n>         so viele Dateien gleichzeitig kopieren, 1-32 (Standard 4;\r\n" +
+            "                        1 für eine klassische Festplatte).\r\n" +
             "  /speichern <Datei.bu> Auftrag als .bu-Datei speichern, ohne das Backup zu starten.\r\n" +
             "  /ruhig                keine Fortschrittsanzeige, nur das Ergebnis.\r\n" +
             "  /?                    diese Hilfe.\r\n" +
@@ -90,7 +92,7 @@ namespace HubeSoft.Backup
             CopyMode? mode = null;
             bool driveFolders = false, archiveBit = false;
             bool? folderTime = null;
-            int? errorLimit = null, retries = null;
+            int? errorLimit = null, retries = null, parallel = null;
 
             for (int i = 0; i < args.Count; i++)
             {
@@ -132,6 +134,8 @@ namespace HubeSoft.Backup
                         errorLimit = Number(Value(args, ref i, a), a, 1, int.MaxValue); break;
                     case "wiederholungen":
                         retries = Number(Value(args, ref i, a), a, 0, BackupJob.MaxRetries); break;
+                    case "parallel":
+                        parallel = Number(Value(args, ref i, a), a, 1, BackupJob.MaxParallel); break;
                     case "speichern":
                         save = Value(args, ref i, a); break;
                     case "ruhig": case "quiet":
@@ -166,6 +170,7 @@ namespace HubeSoft.Backup
             if (folderTime != null) Job.KeepFolderTimes = folderTime.Value;
             if (errorLimit != null) Job.ErrorLimit = errorLimit.Value;
             if (retries != null) Job.Retries = retries.Value;
+            if (parallel != null) Job.Parallel = parallel.Value;
 
             if (save != null)
             {

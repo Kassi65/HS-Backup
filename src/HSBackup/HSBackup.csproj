@@ -8,7 +8,7 @@
     <ApplicationIcon>app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyTitle>HS-Backup – Dateien und Ordner sichern</AssemblyTitle>
-    <Description>Sichert Dateien und Ordner anhand von Backup-Aufträgen in ein Zielverzeichnis.</Description>
+    <Description>Schnelles Backup: sichert Dateien und Ordner anhand von Backup-Aufträgen in ein Zielverzeichnis.</Description>
   </PropertyGroup>
 
   <ItemGroup>

@@ -64,6 +64,7 @@ namespace HubeSoft.Backup
     /// #ArchivBit = 0         (Archivbit auswerten und zurücksetzen)
     /// #Fehlergrenze = 1000   (neu in 2.0)
     /// #Wiederholungen = 1    (erneute Versuche je Datei nach einem Fehler, 0–100; neu in 2.1)
+    /// #Parallel = 4          (gleichzeitig kopierte Dateien, 1–32; neu in 2.3)
     /// #OrdnerErstellzeit = 1 (Erstell- und Änderungszeit der Ordner aus der Quelle übernehmen; neu in 2.2)
     /// C:\Daten\*.*           (Ordner samt Unterordnern)
     /// C:\Pfad\datei.txt      (einzelne Datei)
@@ -74,9 +75,10 @@ namespace HubeSoft.Backup
     {
         public const int DefaultErrorLimit = 1000;
         public const int DefaultRetries = 1, MaxRetries = 100;
+        public const int DefaultParallel = 4, MaxParallel = 32;
 
         private static readonly string[] HeaderKeys =
-            { "Ziel", "BackupPfadName", "Option", "LW-Bezeichner", "ArchivBit", "Fehlergrenze", "Wiederholungen", "OrdnerErstellzeit" };
+            { "Ziel", "BackupPfadName", "Option", "LW-Bezeichner", "ArchivBit", "Fehlergrenze", "Wiederholungen", "OrdnerErstellzeit", "Parallel" };
 
         public string Target { get; set; } = "";
         public string SubFolder { get; set; } = "";
@@ -88,6 +90,17 @@ namespace HubeSoft.Backup
         public int ErrorLimit { get; set; } = DefaultErrorLimit;
 
         private int retries = DefaultRetries;
+        private int parallel = DefaultParallel;
+
+        /// <summary>
+        /// So viele Dateien werden gleichzeitig kopiert (1–32). Mehr hilft vor allem bei Netzlaufwerken
+        /// und SSDs; für eine einzelne klassische Festplatte ist 1 oft am schnellsten.
+        /// </summary>
+        public int Parallel
+        {
+            get => parallel;
+            set => parallel = Math.Max(1, Math.Min(MaxParallel, value));
+        }
 
         /// <summary>So oft wird eine Datei nach einem Fehler erneut versucht (0–100, Standard 1).</summary>
         public int Retries
@@ -177,6 +190,9 @@ namespace HubeSoft.Backup
                 case "OrdnerErstellzeit":
                     KeepFolderTimes = ParseBool(value);
                     break;
+                case "Parallel":
+                    if (int.TryParse(value, out int par)) Parallel = par;
+                    break;
                 case "Wiederholungen":
                     if (int.TryParse(value, out int retry)) Retries = retry;
                     break;
@@ -202,6 +218,7 @@ namespace HubeSoft.Backup
             sb.Append("#ArchivBit = ").Append(UseArchiveBit ? 1 : 0).Append("\r\n");
             sb.Append("#Fehlergrenze = ").Append(ErrorLimit).Append("\r\n");
             sb.Append("#Wiederholungen = ").Append(Retries).Append("\r\n");
+            sb.Append("#Parallel = ").Append(Parallel).Append("\r\n");
             sb.Append("#OrdnerErstellzeit = ").Append(KeepFolderTimes ? 1 : 0).Append("\r\n");
             foreach (BackupSource s in Sources) sb.Append(s.ToLine()).Append("\r\n");
             return sb.ToString();

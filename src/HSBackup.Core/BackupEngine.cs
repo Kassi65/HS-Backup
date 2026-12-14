@@ -3,7 +3,12 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Collections.Concurrent;
+using System.ComponentModel;
+using System.Runtime.ExceptionServices;
+using System.Runtime.InteropServices;
 using System.Threading;
+using System.Threading.Tasks;
 
 namespace HubeSoft.Backup
 {
@@ -66,8 +71,15 @@ namespace HubeSoft.Backup
 
     /// <summary>
     /// Führt einen Backup-Auftrag aus (synchron – die Oberfläche ruft ihn per Task.Run auf).
-    /// Erst werden die Dateien gezählt (für den Fortschritt), dann kopiert. Fehler einzelner Dateien
-    /// werden gesammelt; abgebrochen wird erst, wenn mehr Fehler als die Fehlergrenze auftreten.
+    /// Auf Geschwindigkeit ausgelegt:
+    /// <list type="bullet">
+    /// <item>Jeder Quell- und Zielordner wird genau einmal aufgelistet; ob eine Datei kopiert werden muss,
+    /// ergibt sich aus diesen Listen ohne weitere Abfragen je Datei (wichtig bei Netzlaufwerken).</item>
+    /// <item>Bis zu <see cref="BackupJob.Parallel"/> Dateien werden gleichzeitig kopiert.</item>
+    /// <item>Gezählt wird (für den Fortschritt) nebenher – das Kopieren beginnt sofort.</item>
+    /// </list>
+    /// Fehler einzelner Dateien werden gesammelt; abgebrochen wird erst, wenn mehr Fehler als die
+    /// Fehlergrenze auftreten.
     /// </summary>
     public sealed class BackupEngine
     {
@@ -91,9 +103,22 @@ namespace HubeSoft.Backup
         private readonly IProgress<BackupProgress> progress;
         private readonly CancellationToken token;
         private readonly BackupResult result = new BackupResult();
+        private readonly object sync = new object();   // schützt result, state und Zähler je Quelle
         private readonly BackupProgress state = new BackupProgress();
+        private CancellationTokenSource stopSource;     // Abbruch durch Benutzer oder Fehlergrenze
+        private CancellationToken stop;
+        private volatile bool limitReached;
+        private long total;
         private string targetRoot;
         private long lastReport;
+
+        /// <summary>Ein Quellordner mit seinen Dateien (null, wenn er nicht gelesen werden konnte).</summary>
+        private sealed class Folder
+        {
+            public Folder(string path, List<FileInfo> files) { Path = path; Files = files; }
+            public string Path { get; }
+            public List<FileInfo> Files { get; }
+        }
 
         private BackupEngine(BackupJob job, IProgress<BackupProgress> progress, CancellationToken token)
         {
@@ -113,36 +138,38 @@ namespace HubeSoft.Backup
             var watch = Stopwatch.StartNew();
             result.Started = DateTime.Now;
             foreach (BackupSource s in job.Sources) result.Sources.Add(new SourceResult(s));
-            try
+            Task counting = null;
+            using (stopSource = CancellationTokenSource.CreateLinkedTokenSource(token))
             {
-                if (!Prepare()) return result;
-
-                state.Phase = BackupPhase.Zaehlen;
-                foreach (BackupSource s in job.Sources) Count(s);
-                Report(true);
-
-                state.Phase = BackupPhase.Kopieren;
-                for (int i = 0; i < result.Sources.Count; i++)
+                stop = stopSource.Token;
+                try
                 {
-                    state.SourceIndex = i;
-                    Process(result.Sources[i]);
-                    result.Sources[i].Done = true;
+                    if (!Prepare()) return result;
+
+                    state.Phase = BackupPhase.Kopieren;
+                    counting = Task.Run(() => CountAll());
+                    for (int i = 0; i < result.Sources.Count; i++)
+                    {
+                        lock (sync) state.SourceIndex = i;
+                        Process(result.Sources[i]);
+                        result.Sources[i].Done = true;
+                    }
+                    stop.ThrowIfCancellationRequested();
                 }
-            }
-            catch (OperationCanceledException)
-            {
-                result.Canceled = true;
-            }
-            catch (ErrorLimitException)
-            {
-                result.LimitReached = true;
-            }
-            finally
-            {
-                watch.Stop();
-                result.Duration = watch.Elapsed;
-                state.Phase = BackupPhase.Fertig;
-                Report(true);
+                catch (OperationCanceledException)
+                {
+                    if (limitReached) result.LimitReached = true;
+                    else result.Canceled = true;
+                }
+                finally
+                {
+                    if (result.Canceled || result.LimitReached) stopSource.Cancel();
+                    try { counting?.Wait(); } catch (AggregateException) { }
+                    watch.Stop();
+                    result.Duration = watch.Elapsed;
+                    state.Phase = BackupPhase.Fertig;
+                    Report(true);
+                }
             }
             return result;
         }
@@ -171,22 +198,25 @@ namespace HubeSoft.Backup
             }
         }
 
-        // ------------------------------------------------------------------ Zählen
+        // ------------------------------------------------------------------ Zählen (nebenher)
 
-        /// <summary>Zählt die Dateien einer Quelle und addiert sie zu state.Total (Fehler meldet erst der Kopierlauf).</summary>
-        private void Count(BackupSource source)
+        /// <summary>Zählt alle Dateien für die Fortschrittsanzeige (Fehler meldet erst der Kopierlauf).</summary>
+        private void CountAll()
         {
-            if (!source.IsFolder) { state.Total++; return; }
-            string root;
-            try { root = Path.GetFullPath(source.Path); }
-            catch (Exception ex) when (IsIoError(ex)) { return; }
-            if (!Directory.Exists(LongPath.Of(root))) return;
-            foreach (string dir in WalkFolders(root, null))
+            try
             {
-                try { state.Total += new DirectoryInfo(LongPath.Of(dir)).EnumerateFiles().LongCount(); }
-                catch (Exception ex) when (IsIoError(ex)) { }
-                Report(false);
+                foreach (BackupSource source in job.Sources)
+                {
+                    if (!source.IsFolder) { Interlocked.Increment(ref total); continue; }
+                    string root;
+                    try { root = Path.GetFullPath(source.Path); }
+                    catch (Exception ex) when (IsIoError(ex)) { continue; }
+                    if (!Directory.Exists(LongPath.Of(root))) continue;
+                    foreach (Folder f in WalkFolders(root, null))
+                        if (f.Files != null) Interlocked.Add(ref total, f.Files.Count);
+                }
             }
+            catch (OperationCanceledException) { }
         }
 
         // ------------------------------------------------------------------ Kopieren
@@ -196,11 +226,21 @@ namespace HubeSoft.Backup
             // Quellordner, deren Zeitstempel im Ziel übernommen werden – erst am Ende, denn jedes
             // Kopieren in einen Ordner setzt dessen Änderungszeit neu.
             var folders = new List<string>();
-            try { ProcessSource(sr, folders); }
-            finally { ApplyFolderTimes(folders); }
+            var pool = new WorkPool(job.Parallel, stop);
+            try
+            {
+                ProcessSource(sr, folders, pool);
+                pool.Finish();
+            }
+            finally
+            {
+                pool.Dispose();
+                ApplyFolderTimes(folders);
+            }
+            stop.ThrowIfCancellationRequested();
         }
 
-        private void ProcessSource(SourceResult sr, List<string> folders)
+        private void ProcessSource(SourceResult sr, List<string> folders, WorkPool pool)
         {
             BackupSource source = sr.Source;
             string srcPath;
@@ -216,58 +256,123 @@ namespace HubeSoft.Backup
                 var fi = new FileInfo(LongPath.Of(srcPath));
                 if (!fi.Exists) { AddError(sr, srcPath, "Datei nicht gefunden."); return; }
                 string dstDir = Path.GetDirectoryName(job.MapToTarget(srcPath));
-                try { Directory.CreateDirectory(LongPath.Of(dstDir)); }
+                Dictionary<string, FileInfo> existing;
+                try { existing = OpenTargetFolder(dstDir); }
                 catch (Exception ex) when (IsIoError(ex)) { AddError(sr, dstDir, "Zielordner kann nicht angelegt werden: " + ex.Message); return; }
                 AddFolderAndParents(folders, Path.GetDirectoryName(srcPath));
-                CopyIfNeeded(sr, fi, srcPath, Path.Combine(dstDir, fi.Name));
+                pool.Run(CopyJob(sr, fi, srcPath, Path.Combine(dstDir, fi.Name), existing));
                 return;
             }
 
             if (!Directory.Exists(LongPath.Of(srcPath))) { AddError(sr, srcPath, "Ordner nicht gefunden."); return; }
             bool first = true;
 
-            foreach (string dir in WalkFolders(srcPath, (path, ex) => AddError(sr, path, ex.Message)))
+            foreach (Folder folder in WalkFolders(srcPath, (path, ex) => AddError(sr, path, ex.Message)))
             {
-                string dstDir = job.MapToTarget(dir);
-                try { Directory.CreateDirectory(LongPath.Of(dstDir)); }
+                string dstDir = job.MapToTarget(folder.Path);
+                Dictionary<string, FileInfo> existing;
+                try { existing = OpenTargetFolder(dstDir); }
                 catch (Exception ex) when (IsIoError(ex))
                 {
                     AddError(sr, dstDir, "Zielordner kann nicht angelegt werden: " + ex.Message);
                     continue;
                 }
-                if (first) { AddFolderAndParents(folders, Path.GetDirectoryName(dir)); first = false; }
-                folders.Add(dir);
+                if (first) { AddFolderAndParents(folders, Path.GetDirectoryName(folder.Path)); first = false; }
+                folders.Add(folder.Path);
+                if (folder.Files == null) continue;
 
-                List<FileInfo> files;
-                try { files = new DirectoryInfo(LongPath.Of(dir)).EnumerateFiles().ToList(); }
-                catch (Exception ex) when (IsIoError(ex)) { AddError(sr, dir, ex.Message); continue; }
-
-                foreach (FileInfo fi in files)
+                // Pakete je Ordner: So arbeiten die Threads meist in verschiedenen Ordnern. Mehrere Threads im
+                // selben Ordner bremsen sich gegenseitig aus (NTFS ändert Ordnereinträge nacheinander).
+                var batch = new List<Action>();
+                long batchBytes = 0;
+                foreach (FileInfo fi in folder.Files)
                 {
                     if (fi.Name.EndsWith(PartSuffix, StringComparison.OrdinalIgnoreCase)) continue;
-                    CopyIfNeeded(sr, fi, Path.Combine(dir, fi.Name), Path.Combine(dstDir, fi.Name));
+                    batch.Add(CopyJob(sr, fi, Path.Combine(folder.Path, fi.Name), Path.Combine(dstDir, fi.Name), existing));
+                    batchBytes += fi.Length;
+                    if (batch.Count >= BatchFiles || batchBytes >= BatchBytes)
+                    {
+                        RunBatch(pool, batch);
+                        batch = new List<Action>();
+                        batchBytes = 0;
+                    }
                 }
+                RunBatch(pool, batch);
             }
         }
 
+        /// <summary>Höchstens so viele Dateien bzw. Bytes bilden ein Arbeitspaket für einen Thread.</summary>
+        private const int BatchFiles = 64;
+        private const long BatchBytes = 32L * 1024 * 1024;
+
+        private static void RunBatch(WorkPool pool, List<Action> batch)
+        {
+            if (batch.Count == 0) return;
+            if (batch.Count == 1) { pool.Run(batch[0]); return; }
+            pool.Run(() => { foreach (Action a in batch) a(); });
+        }
+
         /// <summary>
-        /// Liefert den Ordner und alle Unterordner (Tiefensuche, ohne Rekursion). Übersprungen werden
-        /// Verknüpfungen/Junctions (sonst Endlosschleifen), Papierkorb und Systemordner sowie das
-        /// Sicherungsziel selbst, falls es innerhalb der Quelle liegt.
+        /// Legt den Zielordner an bzw. liest ihn – einmal je Ordner – ein. Liefert die vorhandenen Dateien
+        /// nach Namen (null für einen neu angelegten, also leeren Ordner).
         /// </summary>
-        private IEnumerable<string> WalkFolders(string root, Action<string, Exception> onError)
+        private static Dictionary<string, FileInfo> OpenTargetFolder(string dstDir)
+        {
+            var dir = new DirectoryInfo(LongPath.Of(dstDir));
+            if (!dir.Exists)
+            {
+                dir.Create();
+                return null;
+            }
+            var files = new Dictionary<string, FileInfo>(StringComparer.OrdinalIgnoreCase);
+            foreach (FileInfo f in dir.EnumerateFiles()) files[f.Name] = f;
+            return files;
+        }
+
+        /// <summary>Arbeitsschritt für eine Datei (vorhandene Zieldatei aus der Ordnerliste).</summary>
+        private Action CopyJob(SourceResult sr, FileInfo src, string srcPath, string dstPath, Dictionary<string, FileInfo> existing)
+        {
+            FileInfo dst = null;
+            bool partExists = false;
+            if (existing != null)
+            {
+                existing.TryGetValue(src.Name, out dst);
+                partExists = existing.ContainsKey(src.Name + PartSuffix);
+            }
+            return () => CopyIfNeeded(sr, src, srcPath, dstPath, dst, partExists);
+        }
+
+        /// <summary>
+        /// Liefert den Ordner und alle Unterordner samt ihrer Dateien (Tiefensuche, ohne Rekursion; je Ordner
+        /// eine einzige Auflistung). Übersprungen werden Verknüpfungen/Junctions (sonst Endlosschleifen),
+        /// Papierkorb und Systemordner sowie das Sicherungsziel selbst, falls es innerhalb der Quelle liegt.
+        /// </summary>
+        private IEnumerable<Folder> WalkFolders(string root, Action<string, Exception> onError)
         {
             var stack = new Stack<string>();
             stack.Push(root);
             while (stack.Count > 0)
             {
-                token.ThrowIfCancellationRequested();
+                stop.ThrowIfCancellationRequested();
                 string dir = stack.Pop();
-                yield return dir;
 
-                List<DirectoryInfo> subs;
-                try { subs = new DirectoryInfo(LongPath.Of(dir)).EnumerateDirectories().ToList(); }
-                catch (Exception ex) when (IsIoError(ex)) { onError?.Invoke(dir, ex); continue; }
+                List<FileSystemInfo> entries = null;
+                try { entries = new DirectoryInfo(LongPath.Of(dir)).EnumerateFileSystemInfos().ToList(); }
+                catch (Exception ex) when (IsIoError(ex)) { onError?.Invoke(dir, ex); }
+                if (entries == null)
+                {
+                    yield return new Folder(dir, null);
+                    continue;
+                }
+
+                var files = new List<FileInfo>();
+                var subs = new List<DirectoryInfo>();
+                foreach (FileSystemInfo e in entries)
+                {
+                    if (e is FileInfo f) files.Add(f);
+                    else if (e is DirectoryInfo d) subs.Add(d);
+                }
+                yield return new Folder(dir, files);
 
                 // umgekehrt auf den Stapel, damit alphabetisch abgearbeitet wird
                 foreach (DirectoryInfo d in subs.OrderByDescending(x => x.Name, StringComparer.OrdinalIgnoreCase))
@@ -283,7 +388,7 @@ namespace HubeSoft.Backup
 
         /// <summary>
         /// Übernimmt Erstell- und Änderungszeit der Quellordner für ihre Zielordner (Option
-        /// „Zeitstempel der Ordner übernehmen“). Laufwerks- und Freigabewurzeln bleiben unberührt; Fehler
+        /// „Datum der Ordner übernehmen“). Laufwerks- und Freigabewurzeln bleiben unberührt; Fehler
         /// sind kein Backup-Fehler. Manche Ziele (z. B. NAS mit Samba) speichern keine Erstellzeit und
         /// zeigen stattdessen die Änderungszeit an – deshalb wird die Änderungszeit zuletzt gesetzt.
         /// </summary>
@@ -328,16 +433,20 @@ namespace HubeSoft.Backup
         }
 
         /// <summary>
-        /// Kopiert eine Datei, falls nötig. Schlägt das fehl (z. B. Datei gesperrt, Netzwerk kurz weg),
-        /// wird bis zu <see cref="BackupJob.Retries"/>-mal nach kurzer Wartezeit erneut versucht;
-        /// erst danach zählt der Fehler. Eine verschwundene Quelldatei wird nicht wiederholt.
+        /// Kopiert eine Datei, falls nötig (läuft ggf. parallel in einem Arbeits-Thread). Schlägt das fehl
+        /// (z. B. Datei gesperrt, Netzwerk kurz weg), wird bis zu <see cref="BackupJob.Retries"/>-mal nach
+        /// kurzer Wartezeit erneut versucht; erst danach zählt der Fehler. Eine verschwundene Quelldatei
+        /// wird nicht wiederholt. <paramref name="dst"/> ist die vorhandene Zieldatei aus der Ordnerliste.
         /// </summary>
-        private void CopyIfNeeded(SourceResult sr, FileInfo src, string srcPath, string dstPath)
+        private void CopyIfNeeded(SourceResult sr, FileInfo src, string srcPath, string dstPath, FileInfo dst, bool partExists)
         {
-            token.ThrowIfCancellationRequested();
-            sr.Checked++;
-            state.Checked++;
-            state.CurrentFile = srcPath;
+            stop.ThrowIfCancellationRequested();
+            lock (sync)
+            {
+                sr.Checked++;
+                state.Checked++;
+                state.CurrentFile = srcPath;
+            }
 
             bool copied = false;
             for (int attempt = 0; ; attempt++)
@@ -346,18 +455,28 @@ namespace HubeSoft.Backup
                 {
                     if (!copied)
                     {
-                        if (attempt > 0) src.Refresh();
+                        if (attempt > 0)
+                        {
+                            // nach einem Fehler den aktuellen Stand neu lesen
+                            src.Refresh();
+                            var d = new FileInfo(LongPath.Of(dstPath));
+                            dst = d.Exists ? d : null;
+                            partExists = true;
+                        }
                         bool archive = job.UseArchiveBit && (src.Attributes & FileAttributes.Archive) != 0;
-                        if (!NeedsCopy(src, dstPath) && !archive) break;
-                        CopyFile(srcPath, dstPath, src);
+                        if (!NeedsCopy(src, dst) && !archive) break;
+                        CopyFile(srcPath, dstPath, src, dst, partExists, stop);
                         copied = true;
-                        sr.Copied++;
-                        sr.Bytes += src.Length;
-                        state.Copied++;
-                        if (attempt > 0) sr.Retried++;
+                        lock (sync)
+                        {
+                            sr.Copied++;
+                            sr.Bytes += src.Length;
+                            state.Copied++;
+                            if (attempt > 0) sr.Retried++;
+                        }
                     }
-                    if (job.UseArchiveBit)
-                        File.SetAttributes(LongPath.Of(srcPath), File.GetAttributes(LongPath.Of(srcPath)) & ~FileAttributes.Archive);
+                    if (job.UseArchiveBit && (src.Attributes & FileAttributes.Archive) != 0)
+                        File.SetAttributes(LongPath.Of(srcPath), src.Attributes & ~FileAttributes.Archive);
                     break;
                 }
                 catch (Exception ex) when (IsIoError(ex))
@@ -366,7 +485,7 @@ namespace HubeSoft.Backup
                     if (attempt < job.Retries && File.Exists(LongPath.Of(srcPath)))
                     {
                         Report(false);
-                        if (token.WaitHandle.WaitOne(RetryDelay)) token.ThrowIfCancellationRequested();
+                        if (stop.WaitHandle.WaitOne(RetryDelay)) stop.ThrowIfCancellationRequested();
                         continue;
                     }
                     AddError(sr, srcPath, attempt > 0 ? $"{ex.Message.Trim()} (nach {attempt + 1} Versuchen)" : ex.Message);
@@ -389,32 +508,76 @@ namespace HubeSoft.Backup
             catch (Exception ex) when (IsIoError(ex)) { }
         }
 
-        private bool NeedsCopy(FileInfo src, string dstPath)
+        private bool NeedsCopy(FileInfo src, FileInfo dst)
         {
-            if (job.Mode == CopyMode.Alle) return true;
-            var dst = new FileInfo(LongPath.Of(dstPath));
-            if (!dst.Exists) return true;
+            if (job.Mode == CopyMode.Alle || dst == null) return true;
             return src.Length != dst.Length || src.LastWriteTimeUtc - dst.LastWriteTimeUtc > TimeTolerance;
         }
 
         /// <summary>
-        /// Kopiert erst nach „ziel.hsbu-part“ und benennt danach um – ein abgebrochener Lauf hinterlässt
-        /// keine halbe Datei unter dem richtigen Namen. Schreibschutz im Ziel wird aufgehoben.
-        /// Änderungszeit (File.Copy) und Erstellzeit bleiben erhalten.
+        /// Kopiert eine Datei mit CopyFile2 (wie Explorer und CopyFile: Daten, Attribute, Zusatzdatenströme,
+        /// Änderungszeit); die Erstellzeit wird noch am offenen Ziel-Handle gesetzt. Nie bleibt eine halbe
+        /// Datei zurück, die beim nächsten Lauf als fertig gelten würde:
+        /// <list type="bullet">
+        /// <item>Existiert die Zieldatei schon, wird erst nach „ziel.hsbu-part“ kopiert und dann in einem
+        /// Schritt ersetzt (MoveFileEx) – die alte Sicherung bleibt bis zuletzt erhalten.</item>
+        /// <item>Neue Dateien werden direkt geschrieben (spart das Umbenennen) und tragen bis zum Ende das
+        /// Datum 1.1.1980; erst CopyFile2 setzt zum Schluss die echte Änderungszeit. Bei Abbruch oder Fehler
+        /// löscht CopyFile2 die Datei; nach einem Absturz gilt sie wegen des alten Datums als veraltet.</item>
+        /// </list>
+        /// Schreibschutz im Ziel wird aufgehoben. <paramref name="dst"/> (vorhandene Zieldatei oder null) und
+        /// <paramref name="partExists"/> stammen aus der Ordnerliste – so sind keine Abfragen je Datei nötig.
         /// </summary>
-        internal static void CopyFile(string srcPath, string dstPath, FileInfo src)
+        internal static void CopyFile(string srcPath, string dstPath, FileInfo src, FileInfo dst, bool partExists, CancellationToken stop = default(CancellationToken))
         {
-            string part = LongPath.Of(dstPath + PartSuffix);
-            string dst = LongPath.Of(dstPath);
-            ClearReadOnly(part);
-            File.Copy(LongPath.Of(srcPath), part, true);
-            try { File.SetCreationTimeUtc(part, src.CreationTimeUtc); } catch (IOException) { } catch (UnauthorizedAccessException) { }
-            if (File.Exists(dst))
+            string target = LongPath.Of(dstPath);
+            bool direct = dst == null;
+            string part = direct ? target : LongPath.Of(dstPath + PartSuffix);
+            if (partExists && !direct) ClearReadOnly(part);
+
+            var context = new CopyContext { CreationTime = src.CreationTimeUtc.ToFileTimeUtc(), MarkUnfinished = direct, Stop = stop };
+            GCHandle handle = GCHandle.Alloc(context);
+            int hr;
+            try
             {
-                ClearReadOnly(dst);
-                File.Delete(dst);
+                var parameters = new NativeMethods.CopyFile2Parameters
+                {
+                    Size = (uint)Marshal.SizeOf(typeof(NativeMethods.CopyFile2Parameters)),
+                    // Große Dateien am Schreibcache vorbei: sonst stauen sie sich hinter vielen kleinen Dateien
+                    CopyFlags = src.Length >= UnbufferedFrom ? NativeMethods.CopyFileNoBuffering : 0,
+                    ProgressRoutine = NativeMethods.Progress,
+                    CallbackContext = GCHandle.ToIntPtr(handle),
+                };
+                hr = NativeMethods.CopyFile2(LongPath.Of(srcPath), part, ref parameters);
             }
-            File.Move(part, dst);
+            finally { handle.Free(); }
+            if (hr != 0)
+            {
+                stop.ThrowIfCancellationRequested();   // CopyFile2 hat die halbe Datei bereits entfernt
+                Exception ex = Marshal.GetExceptionForHR(hr);
+                if (!IsIoError(ex)) ex = new IOException(ex.Message.Trim(), hr);
+                throw ex;
+            }
+            if (direct) return;
+
+            if ((dst.Attributes & FileAttributes.ReadOnly) != 0)
+                File.SetAttributes(target, dst.Attributes & ~FileAttributes.ReadOnly);
+            if (!NativeMethods.MoveFileEx(part, target, NativeMethods.MoveFileReplaceExisting))
+            {
+                int err = Marshal.GetLastWin32Error();
+                throw new IOException(new Win32Exception(err).Message, Marshal.GetHRForLastWin32Error());
+            }
+        }
+
+        /// <summary>Ab dieser Größe wird ungepuffert kopiert (Empfehlung von Microsoft für große Dateien).</summary>
+        internal static long UnbufferedFrom = 4L * 1024 * 1024;
+
+        /// <summary>Daten für den CopyFile2-Rückruf einer Datei.</summary>
+        private sealed class CopyContext
+        {
+            public long CreationTime;
+            public bool MarkUnfinished;
+            public CancellationToken Stop;
         }
 
         private static void ClearReadOnly(string path)
@@ -426,38 +589,175 @@ namespace HubeSoft.Backup
 
         // ------------------------------------------------------------------ Hilfen
 
+        /// <summary>
+        /// Merkt sich einen Fehler. Wird die Fehlergrenze überschritten, stoppt der Lauf
+        /// (OperationCanceledException; Execute meldet dann „Fehlergrenze überschritten“).
+        /// </summary>
         private void AddError(SourceResult sr, string path, string message)
         {
-            result.Errors.Add(new BackupError(path, message));
-            sr.Errors++;
-            state.Errors++;
+            bool over;
+            lock (sync)
+            {
+                if (limitReached) throw new OperationCanceledException(stop);
+                result.Errors.Add(new BackupError(path, message));
+                sr.Errors++;
+                state.Errors++;
+                over = result.Errors.Count > job.ErrorLimit;
+                if (over) limitReached = true;
+            }
             Report(false);
-            if (result.Errors.Count > job.ErrorLimit) throw new ErrorLimitException();
+            if (over)
+            {
+                stopSource.Cancel();
+                throw new OperationCanceledException(stop);
+            }
         }
 
         private void Report(bool force)
         {
             if (progress == null) return;
-            long now = Stopwatch.GetTimestamp();
-            if (!force && now - lastReport < ReportInterval) return;
-            lastReport = now;
-            progress.Report(new BackupProgress
+            lock (sync)
             {
-                Phase = state.Phase,
-                SourceIndex = state.SourceIndex,
-                CurrentFile = state.CurrentFile,
-                Total = state.Total,
-                Checked = state.Checked,
-                Copied = state.Copied,
-                Errors = state.Errors,
-            });
+                long now = Stopwatch.GetTimestamp();
+                if (!force && now - lastReport < ReportInterval) return;
+                lastReport = now;
+                progress.Report(new BackupProgress
+                {
+                    Phase = state.Phase,
+                    SourceIndex = state.SourceIndex,
+                    CurrentFile = state.CurrentFile,
+                    Total = Math.Max(Interlocked.Read(ref total), state.Checked),
+                    Checked = state.Checked,
+                    Copied = state.Copied,
+                    Errors = state.Errors,
+                });
+            }
         }
 
         private static bool IsIoError(Exception ex) =>
             ex is IOException || ex is UnauthorizedAccessException || ex is System.Security.SecurityException ||
             ex is ArgumentException || ex is NotSupportedException;
 
-        private sealed class ErrorLimitException : Exception { }
+        /// <summary>
+        /// Kleine Arbeitswarteschlange mit festen Threads für das parallele Kopieren. Bei einem Grad von 1
+        /// wird direkt im aufrufenden Thread gearbeitet (wie früher). Unerwartete Fehler eines Arbeits-
+        /// Threads werden in <see cref="Finish"/> weitergereicht.
+        /// </summary>
+        private sealed class WorkPool : IDisposable
+        {
+            private readonly BlockingCollection<Action> queue;
+            private readonly Thread[] threads;
+            private readonly CancellationToken stop;
+            private ExceptionDispatchInfo failure;
+            private bool finished;
+
+            public WorkPool(int degree, CancellationToken stop)
+            {
+                this.stop = stop;
+                if (degree <= 1) return;
+                queue = new BlockingCollection<Action>(degree * 32);
+                threads = new Thread[degree];
+                for (int i = 0; i < degree; i++)
+                {
+                    threads[i] = new Thread(Work) { IsBackground = true, Name = "HS-Backup Kopieren " + (i + 1) };
+                    threads[i].Start();
+                }
+            }
+
+            public void Run(Action action)
+            {
+                if (threads == null) { action(); return; }
+                queue.Add(action, stop);
+            }
+
+            private void Work()
+            {
+                foreach (Action action in queue.GetConsumingEnumerable())
+                {
+                    try { action(); }
+                    catch (OperationCanceledException) { }
+                    catch (Exception ex) { Interlocked.CompareExchange(ref failure, ExceptionDispatchInfo.Capture(ex), null); }
+                }
+            }
+
+            /// <summary>Wartet, bis alle Aufträge erledigt sind.</summary>
+            public void Finish()
+            {
+                Dispose();
+                failure?.Throw();
+            }
+
+            public void Dispose()
+            {
+                if (threads == null || finished) return;
+                finished = true;
+                queue.CompleteAdding();
+                foreach (Thread t in threads) t.Join();
+                queue.Dispose();
+            }
+        }
+
+        private static class NativeMethods
+        {
+            public const int MoveFileReplaceExisting = 0x1;
+            public const uint CopyFileNoBuffering = 0x00001000;   // COPY_FILE_NO_BUFFERING
+
+            private const int CallbackStreamStarted = 3;       // COPYFILE2_CALLBACK_STREAM_STARTED
+            private const int CallbackStreamFinished = 4;      // COPYFILE2_CALLBACK_STREAM_FINISHED
+            private static readonly long Unfinished = new DateTime(1980, 1, 1, 0, 0, 0, DateTimeKind.Utc).ToFileTimeUtc();
+            private const int ProgressContinue = 0, ProgressCancel = 1;
+
+            [UnmanagedFunctionPointer(CallingConvention.Winapi)]
+            public delegate int ProgressRoutineDelegate(IntPtr message, IntPtr context);
+
+            /// <summary>COPYFILE2_EXTENDED_PARAMETERS</summary>
+            [StructLayout(LayoutKind.Sequential)]
+            public struct CopyFile2Parameters
+            {
+                public uint Size;
+                public uint CopyFlags;
+                public IntPtr Cancel;
+                public ProgressRoutineDelegate ProgressRoutine;
+                public IntPtr CallbackContext;
+            }
+
+            /// <summary>
+            /// Rückruf von CopyFile2 (COPYFILE2_MESSAGE: Typ bei 0, StreamNumber bei 8, hDestinationFile bei 24):
+            /// Zu Beginn des Hauptdatenstroms (Nummer 1) wird eine direkt geschriebene Datei als unfertig
+            /// markiert (Änderungszeit 1980), an seinem Ende die Erstellzeit gesetzt. Die echte Änderungszeit
+            /// setzt CopyFile2 selbst zum Schluss. Bei Abbruch wird das Kopieren sofort beendet.
+            /// </summary>
+            public static readonly ProgressRoutineDelegate Progress = (message, context) =>
+            {
+                var c = (CopyContext)GCHandle.FromIntPtr(context).Target;
+                if (c.Stop.IsCancellationRequested) return ProgressCancel;
+                int type = Marshal.ReadInt32(message);
+                if (Marshal.ReadInt32(message, 8) != 1) return ProgressContinue;
+                if (type == CallbackStreamStarted && c.MarkUnfinished)
+                {
+                    long unfinished = Unfinished;
+                    SetLastWriteTime(Marshal.ReadIntPtr(message, 24), IntPtr.Zero, IntPtr.Zero, ref unfinished);
+                }
+                else if (type == CallbackStreamFinished)
+                {
+                    long creation = c.CreationTime;
+                    SetFileTime(Marshal.ReadIntPtr(message, 24), ref creation, IntPtr.Zero, IntPtr.Zero);
+                }
+                return ProgressContinue;
+            };
+
+            [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+            public static extern int CopyFile2(string existingFileName, string newFileName, ref CopyFile2Parameters parameters);
+
+            [DllImport("kernel32.dll", SetLastError = true)]
+            private static extern bool SetFileTime(IntPtr file, ref long creationTime, IntPtr lastAccessTime, IntPtr lastWriteTime);
+
+            [DllImport("kernel32.dll", SetLastError = true, EntryPoint = "SetFileTime")]
+            private static extern bool SetLastWriteTime(IntPtr file, IntPtr creationTime, IntPtr lastAccessTime, ref long lastWriteTime);
+
+            [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+            public static extern bool MoveFileEx(string existingFileName, string newFileName, int flags);
+        }
     }
 
     /// <summary>

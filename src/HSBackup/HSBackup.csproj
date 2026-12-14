@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- .NET Framework 4.8 ist in jedem Windows 10/11 enthalten: keine Installation nötig -->
+    <TargetFramework>net48</TargetFramework>
+    <!-- echtes 64-Bit-Programm -->
+    <PlatformTarget>x64</PlatformTarget>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>HS-Backup</AssemblyName>
+    <RootNamespace>HubeSoft.Backup</RootNamespace>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+  </PropertyGroup>
+
+  <!-- Versions- und Herstellerangaben (erscheinen in den Dateieigenschaften der exe).
+       Die Version wird nur hier gepflegt; build.ps1 und die Oberfläche lesen sie von hier. -->
+  <PropertyGroup>
+    <Version>2.0.0</Version>
+    <AssemblyTitle>HS-Backup – Dateien und Ordner sichern</AssemblyTitle>
+    <Description>Sichert Dateien und Ordner anhand von Backup-Aufträgen in ein Zielverzeichnis.</Description>
+    <Product>HS-Backup</Product>
+    <Company>HubeSoft</Company>
+    <Authors>HubeSoft</Authors>
+    <Copyright>Copyright © 1999–2026 HubeSoft – MIT-Lizenz</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="Microsoft.CSharp" />
+    <AssemblyMetadata Include="License" Value="MIT" />
+    <InternalsVisibleTo Include="HSBackup.Tests" />
+    <!-- Programmsymbol zusätzlich als Ressource: für Kopfbereich und Fenster in passender Größe -->
+    <EmbeddedResource Include="app.ico" LogicalName="HubeSoft.Backup.app.ico" />
+  </ItemGroup>
+
+  <!-- Lizenz und ReadMe neben die exe kopieren -->
+  <ItemGroup>
+    <None Include="..\..\LICENSE.txt" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\ReadMe.txt" Link="ReadMe.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

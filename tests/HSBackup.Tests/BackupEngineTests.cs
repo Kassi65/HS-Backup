@@ -1,0 +1,271 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using Xunit;
+
+namespace HubeSoft.Backup.Tests
+{
+    /// <summary>Kopiertests mit echten Dateien in einem temporären Ordner.</summary>
+    public sealed class BackupEngineTests : IDisposable
+    {
+        private readonly string root = Path.Combine(Path.GetTempPath(), "hsbu_test_" + Guid.NewGuid().ToString("N"));
+        private readonly string src, dst;
+
+        public BackupEngineTests()
+        {
+            src = Path.Combine(root, "quelle");
+            dst = Path.Combine(root, "ziel");
+            Directory.CreateDirectory(src);
+        }
+
+        public void Dispose()
+        {
+            // Junctions zuerst entfernen (nur der Verweis wird gelöscht, nicht das Ziel)
+            foreach (string d in Directory.GetDirectories(src))
+                if ((File.GetAttributes(d) & FileAttributes.ReparsePoint) != 0) Directory.Delete(d);
+            // Schreibschutz entfernen, sonst lässt sich der Testordner nicht löschen
+            foreach (string f in Directory.EnumerateFiles(LongPath.Of(root), "*", SearchOption.AllDirectories))
+                File.SetAttributes(f, FileAttributes.Normal);
+            Directory.Delete(LongPath.Of(root), true);
+        }
+
+        private string Write(string rel, string content)
+        {
+            string p = Path.Combine(src, rel);
+            Directory.CreateDirectory(LongPath.Of(Path.GetDirectoryName(p)));
+            File.WriteAllText(LongPath.Of(p), content);
+            return p;
+        }
+
+        private BackupJob Job(CopyMode mode = CopyMode.NurGeaenderte)
+        {
+            var job = new BackupJob { Target = dst, Mode = mode };
+            job.Sources.Add(new BackupSource(src, true));
+            return job;
+        }
+
+        private string Mapped(BackupJob job, string rel) => job.MapToTarget(Path.Combine(src, rel));
+
+        private static BackupResult Run(BackupJob job, CancellationToken token = default(CancellationToken)) =>
+            BackupEngine.Run(job, null, token);
+
+        [Fact]
+        public void Kopiert_Ordnerbaum_mit_Umlauten_und_zaehlt()
+        {
+            Write("a.txt", "A");
+            Write(@"Unterordner\Größe ä.txt", "B");
+            Directory.CreateDirectory(Path.Combine(src, "leer"));
+            BackupJob job = Job();
+
+            BackupResult r = Run(job);
+
+            Assert.True(r.Success, string.Join("; ", r.Errors.Select(e => e.Message)));
+            Assert.Equal(2, r.Checked);
+            Assert.Equal(2, r.Copied);
+            Assert.Equal("B", File.ReadAllText(Mapped(job, @"Unterordner\Größe ä.txt")));
+            Assert.True(Directory.Exists(Mapped(job, "leer")));
+            Assert.Empty(Directory.GetFiles(dst, "*" + BackupEngine.PartSuffix, SearchOption.AllDirectories));
+        }
+
+        [Fact]
+        public void Zweiter_Lauf_kopiert_nur_Geaendertes()
+        {
+            string a = Write("a.txt", "A");
+            Write("b.txt", "B");
+            BackupJob job = Job();
+            Assert.Equal(2, Run(job).Copied);
+
+            Assert.Equal(0, Run(job).Copied);
+
+            File.WriteAllText(a, "A geändert und länger");
+            BackupResult r = Run(job);
+            Assert.Equal(1, r.Copied);
+            Assert.Equal("A geändert und länger", File.ReadAllText(Mapped(job, "a.txt")));
+        }
+
+        [Fact]
+        public void Modus_alle_kopiert_immer()
+        {
+            Write("a.txt", "A");
+            BackupJob job = Job(CopyMode.Alle);
+            Run(job);
+            Assert.Equal(1, Run(job).Copied);
+        }
+
+        [Fact]
+        public void Erhaelt_Aenderungszeit()
+        {
+            string a = Write("a.txt", "A");
+            var time = new DateTime(2001, 2, 3, 4, 5, 6, DateTimeKind.Utc);
+            File.SetLastWriteTimeUtc(a, time);
+            BackupJob job = Job();
+            Run(job);
+            Assert.Equal(time, File.GetLastWriteTimeUtc(Mapped(job, "a.txt")));
+        }
+
+        [Fact]
+        public void Ueberschreibt_schreibgeschuetzte_Zieldatei()
+        {
+            string a = Write("a.txt", "neu");
+            BackupJob job = Job(CopyMode.Alle);
+            string target = Mapped(job, "a.txt");
+            Directory.CreateDirectory(Path.GetDirectoryName(target));
+            File.WriteAllText(target, "alt");
+            File.SetAttributes(target, FileAttributes.ReadOnly);
+
+            BackupResult r = Run(job);
+
+            Assert.True(r.Success, string.Join("; ", r.Errors.Select(e => e.Message)));
+            Assert.Equal("neu", File.ReadAllText(target));
+        }
+
+        [Fact]
+        public void Archivbit_wird_ausgewertet_und_zurueckgesetzt()
+        {
+            string a = Write("a.txt", "A");
+            BackupJob job = Job();
+            job.UseArchiveBit = true;
+            Run(job);
+            Assert.Equal(0, (int)(File.GetAttributes(a) & FileAttributes.Archive));
+
+            // unverändert, aber Archivbit wieder gesetzt → wird erneut kopiert
+            File.SetAttributes(a, File.GetAttributes(a) | FileAttributes.Archive);
+            Assert.Equal(1, Run(job).Copied);
+            Assert.Equal(0, Run(job).Copied);
+        }
+
+        [Fact]
+        public void Einzeldatei_und_fehlende_Quelle()
+        {
+            string a = Write("einzeln.txt", "E");
+            var job = new BackupJob { Target = dst };
+            job.Sources.Add(new BackupSource(a, false));
+            job.Sources.Add(new BackupSource(Path.Combine(src, "gibtsnicht.txt"), false));
+
+            BackupResult r = Run(job);
+
+            Assert.Equal(1, r.Copied);
+            Assert.Single(r.Errors);
+            Assert.Equal(1, r.ExitCode);
+            Assert.True(File.Exists(job.MapToTarget(a)));
+        }
+
+        [Fact]
+        public void Ueberspringt_Junctions()
+        {
+            Write(@"echt\a.txt", "A");
+            string link = Path.Combine(src, "verweis");
+            Process.Start(new ProcessStartInfo("cmd.exe", $"/c mklink /J \"{link}\" \"{Path.Combine(src, "echt")}\"")
+            { CreateNoWindow = true, UseShellExecute = false }).WaitForExit();
+            Assert.True(Directory.Exists(link));
+
+            BackupJob job = Job();
+            BackupResult r = Run(job);
+
+            Assert.Equal(1, r.Copied);
+            Assert.False(Directory.Exists(Mapped(job, "verweis")));
+        }
+
+        [Fact]
+        public void Ziel_innerhalb_der_Quelle_wird_nicht_mitgesichert()
+        {
+            Write("a.txt", "A");
+            var job = new BackupJob { Target = Path.Combine(src, "Sicherung") };
+            job.Sources.Add(new BackupSource(src, true));
+
+            BackupResult r1 = Run(job);
+            BackupResult r2 = Run(job);
+
+            Assert.Equal(1, r1.Checked);
+            Assert.Equal(1, r2.Checked);
+        }
+
+        [Fact]
+        public void Lange_Pfade_ueber_260_Zeichen()
+        {
+            string deep = string.Join("\\", Enumerable.Repeat("Ordner_mit_langem_Namen_0123456789", 9));
+            string file = Write(Path.Combine(deep, "datei.txt"), "lang");
+            Assert.True(file.Length > 260);
+            BackupJob job = Job();
+
+            BackupResult r = Run(job);
+
+            Assert.True(r.Success, string.Join("; ", r.Errors.Select(e => e.Message)));
+            Assert.Equal("lang", File.ReadAllText(LongPath.Of(Mapped(job, Path.Combine(deep, "datei.txt")))));
+        }
+
+        [Fact]
+        public void Fehlergrenze_bricht_ab()
+        {
+            var locks = new List<FileStream>();
+            try
+            {
+                for (int i = 0; i < 4; i++)
+                {
+                    string f = Write($"gesperrt{i}.txt", "x");
+                    locks.Add(new FileStream(f, FileMode.Open, FileAccess.ReadWrite, FileShare.None));
+                }
+                BackupJob job = Job();
+                job.ErrorLimit = 1;
+
+                BackupResult r = Run(job);
+
+                Assert.True(r.LimitReached);
+                Assert.Equal(2, r.ErrorCount);
+                Assert.Equal(1, r.ExitCode);
+            }
+            finally { locks.ForEach(l => l.Dispose()); }
+        }
+
+        [Fact]
+        public void Abbruch_wird_gemeldet()
+        {
+            Write("a.txt", "A");
+            using (var cts = new CancellationTokenSource())
+            {
+                cts.Cancel();
+                BackupResult r = Run(Job(), cts.Token);
+                Assert.True(r.Canceled);
+                Assert.Equal(2, r.ExitCode);
+            }
+        }
+
+        [Fact]
+        public void Fehlendes_Ziellaufwerk_ist_schwerer_Fehler()
+        {
+            Write("a.txt", "A");
+            string missing = Enumerable.Range('D', 23).Select(c => (char)c + ":\\")
+                .First(d => !Directory.Exists(d));
+            var job = Job();
+            job.Target = missing + "Sicherung";
+
+            BackupResult r = Run(job);
+
+            Assert.NotNull(r.FatalError);
+            Assert.Equal(0, r.Copied);
+        }
+
+        [Fact]
+        public void Protokoll_wird_geschrieben_und_aufgeraeumt()
+        {
+            Write("a.txt", "A");
+            BackupJob job = Job();
+            BackupResult r = Run(job);
+            string logs = Path.Combine(root, "logs");
+            string jobFile = Path.Combine(root, "test.bu");
+
+            for (int i = 0; i < BackupLog.Keep + 3; i++)
+            {
+                r.Started = r.Started.AddSeconds(1);
+                Assert.NotNull(BackupLog.Write(logs, jobFile, job, r));
+            }
+
+            string[] files = Directory.GetFiles(logs, "test_*.log");
+            Assert.Equal(BackupLog.Keep, files.Length);
+            Assert.Contains("1 von 1 Dateien kopiert", File.ReadAllText(files[0]));
+        }
+    }
+}

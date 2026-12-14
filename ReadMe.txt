@@ -1,0 +1,124 @@
+﻿HS-Backup 2.0.0
+===============
+HubeSoft – MIT-Lizenz
+
+Sichert Ordner (samt Unterordnern) und einzelne Dateien in einen Zielordner –
+z. B. auf eine externe Festplatte, einen USB-Stick oder ein Netzlaufwerk. Die
+Sicherung ist eine einfache Kopie mit derselben Ordnerstruktur; gesicherte
+Dateien lassen sich jederzeit mit dem Explorer zurückkopieren.
+
+Installation
+------------
+Voraussetzung: Windows 10 oder 11 (64 Bit).
+
+Mit Installationsprogramm (empfohlen):
+  HS-Backup_Setup.exe starten und dem Assistenten folgen.
+  Administratorrechte sind nicht nötig. Danach ist HS-Backup im Startmenü
+  zu finden; entfernen über Windows-Einstellungen > Apps.
+
+Hinweis zu Windows SmartScreen:
+  Programm und Installationsprogramm sind nicht digital signiert. Beim
+  ersten Start kann Windows daher "Der Computer wurde durch Windows
+  geschützt" bzw. "Unbekannter Herausgeber" melden. Starten über
+  "Weitere Informationen" > "Trotzdem ausführen".
+
+Ohne Installation (portabel):
+  ZIP-Datei entpacken und HS-Backup.exe per Doppelklick starten.
+
+Bedienung
+---------
+1. Ordner oder Dateien in das Fenster ziehen oder über "Ordner hinzufügen …"
+   bzw. "Dateien hinzufügen …" auswählen. Ordner werden immer samt
+   Unterordnern gesichert.
+2. Zielordner wählen (z. B. E:\ oder \\Server\Freigabe) und optional einen
+   Unterordner angeben (z. B. HSBackup). Die Zeile "Beispiel" zeigt, wohin
+   eine Quelle gesichert wird.
+3. "Backup starten" klicken.
+
+Der Auftrag (Quellen, Ziel, Optionen) wird beim Start des Backups automatisch
+gespeichert. Ohne weitere Angabe ist das der Standardauftrag
+  %APPDATA%\HubeSoft\HS-Backup\default.bu
+Über das Menü "Datei" lassen sich weitere Aufträge anlegen, öffnen und
+speichern.
+
+Optionen
+--------
+Kopieren:
+  nur geänderte und neue Dateien (Standard)
+    Kopiert wird, wenn die Datei im Ziel fehlt, eine andere Größe hat oder
+    die Quelle neuer ist. Folgeläufe sind daher schnell.
+  alle Dateien
+    Kopiert jedes Mal alles.
+Laufwerksbuchstaben als Ordner (Disk_C):
+  Legt im Ziel je Laufwerk einen Ordner an (Disk_C, Disk_D …). Sinnvoll,
+  wenn Quellen von mehreren Laufwerken gesichert werden. Netzwerkpfade
+  landen immer unter UNC_Server\Freigabe.
+Archivbit auswerten und danach zurücksetzen:
+  Kopiert zusätzlich alle Dateien, deren Archivbit gesetzt ist, und setzt
+  es nach dem Kopieren zurück.
+Fehlergrenze:
+  Dateien, die nicht gelesen werden können (z. B. weil sie geöffnet sind),
+  werden übersprungen und im Protokoll aufgeführt. Treten mehr Fehler als
+  angegeben auf, bricht das Backup ab (Standard 1000).
+
+Hinweise
+--------
+- Im Ziel werden keine Dateien gelöscht: Was in der Quelle gelöscht wurde,
+  bleibt in der Sicherung erhalten.
+- Es bleiben keine halb kopierten Dateien zurück: Kopiert wird zuerst in
+  eine Hilfsdatei (*.hsbu-part), die erst danach umbenannt wird.
+- Änderungs- und Erstelldatum der Dateien bleiben erhalten; schreibgeschützte
+  Dateien im Ziel werden überschrieben.
+- Übersprungen werden Papierkorb, "System Volume Information", Verknüpfungen
+  auf andere Ordner (Junctions) und der Zielordner selbst, falls er innerhalb
+  einer Quelle liegt.
+- Pfade mit mehr als 260 Zeichen werden unterstützt.
+- Nach jedem Lauf zeigt die Liste je Quelle das Ergebnis. Das ausführliche
+  Protokoll mit allen Fehlern öffnet "Protokoll anzeigen"; gespeichert werden
+  die letzten 30 Protokolle je Auftrag unter
+  %LOCALAPPDATA%\HubeSoft\HS-Backup\Protokolle
+- "Datei > Verknüpfung auf dem Desktop erstellen …" legt eine Verknüpfung an,
+  die den Auftrag per Doppelklick sofort ausführt.
+- Menü "Darstellung": "System" (Standard) folgt der Windows-Einstellung für
+  den hellen/dunklen App-Modus; alternativ fest "Hell" oder "Dunkel".
+  Die Auswahl wird gespeichert unter
+  %APPDATA%\HubeSoft\HS-Backup\einstellungen.ini
+- Bedienung per Tastatur: Alt zeigt die Tastenkürzel an (z. B. Alt+R zum
+  Starten, Alt+O für "Ordner hinzufügen"); Tab wechselt zwischen den
+  Feldern, Entf entfernt markierte Quellen.
+- Barrierefreiheit: Die Schrift folgt der Windows-Einstellung "Textgröße"
+  (mindestens 10 pt), alle Texte erfüllen den Mindestkontrast nach
+  WCAG 2.1 AA, Statusmeldungen werden Screenreadern angesagt. Ein
+  Windows-Kontrastdesign wird automatisch übernommen.
+
+Kommandozeile und Aufgabenplanung
+---------------------------------
+  HS-Backup.exe                     öffnet den Standardauftrag
+  HS-Backup.exe Auftrag.bu          öffnet den Auftrag und startet sofort
+  HS-Backup.exe Auftrag.bu /auto    startet und schließt danach ohne Rückfrage
+  HS-Backup.exe /?                  zeigt die Hilfe
+
+Ein Auftrag ohne Pfadangabe wird im Ordner %APPDATA%\HubeSoft\HS-Backup und
+neben HS-Backup.exe gesucht.
+
+Exitcodes: 0 = fehlerfrei, 1 = mit Fehlern, 2 = abgebrochen,
+           3 = Auftrag nicht gefunden oder ungültig, 4 = Auftrag läuft bereits.
+
+Regelmäßiges Backup mit der Windows-Aufgabenplanung:
+  Aufgabe erstellen > Aktion "Programm starten" > Programm: HS-Backup.exe,
+  Argumente: "C:\Pfad\zum\Auftrag.bu" /auto
+
+Aufträge aus HS-Backup 1.x (*.bu) können unverändert geöffnet werden.
+
+Lizenz
+------
+HS-Backup: MIT-Lizenz, Copyright (c) 1999-2026 HubeSoft (siehe LICENSE.txt).
+
+Versionen
+---------
+2.0.0  Neuentwicklung in C# als 64-Bit-Programm: neues Design (hell, dunkel,
+       Kontrastdesign), Drag & Drop, Ergebnis je Quelle, Protokolle,
+       Automatikmodus mit Exitcodes, lange Pfade, barrierearm.
+       Keine Lizenzdatei mehr nötig – HS-Backup ist jetzt quelloffen
+       (MIT-Lizenz).
+1.3    Letzte Version für Visual Basic 6 (1999–2003).

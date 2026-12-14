@@ -1,0 +1,16 @@
+# Build-Ausgaben
+bin/
+obj/
+dist/
+TestResults/
+
+# Original-VB6-Stand mit Kundenlizenzen, Binärdateien und Fremdbezügen – nur lokal
+/_lokal/
+
+# Editor/IDE
+.vs/
+*.user
+.vscode/
+
+# Lokale Claude-Code-Einstellungen
+.claude/settings.local.json

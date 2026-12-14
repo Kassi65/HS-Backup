@@ -1,0 +1,98 @@
+using System.Linq;
+using System.Text;
+using Xunit;
+
+namespace HubeSoft.Backup.Tests
+{
+    public class BackupJobTests
+    {
+        [Fact]
+        public void Liest_aktuelles_Format_von_Version_1()
+        {
+            // So schrieb HS-Backup 1.x (VB6 „Print #“ setzt Leerzeichen um Zahlen)
+            string text = "#Ziel = D:\r\n#BackupPfadName = \\HSBackup\\\r\n#Option = 1\r\n#LW-Bezeichner =  1 \r\n#ArchivBit =  0 \r\n" +
+                          "C:\\Daten\\*.*\r\nC:\\WINDOWS\\WIN.INI\r\n";
+            BackupJob job = BackupJob.Parse(text);
+
+            Assert.Equal("D:", job.Target);
+            Assert.Equal("HSBackup", job.SubFolder);
+            Assert.Equal(CopyMode.NurGeaenderte, job.Mode);
+            Assert.True(job.DriveFolders);
+            Assert.False(job.UseArchiveBit);
+            Assert.Equal(2, job.Sources.Count);
+            Assert.True(job.Sources[0].IsFolder);
+            Assert.Equal(@"C:\Daten", job.Sources[0].Path);
+            Assert.False(job.Sources[1].IsFolder);
+            Assert.Equal(@"C:\WINDOWS\WIN.INI", job.Sources[1].Path);
+        }
+
+        [Fact]
+        public void Liest_altes_Format_ohne_Raute()
+        {
+            BackupJob job = BackupJob.Parse("Ziel = e:\r\nOption = 0\r\nc:\\AUTOEXEC.BAT\r\nE:\\*.*\r\n");
+            Assert.Equal("e:", job.Target);
+            Assert.Equal(CopyMode.Alle, job.Mode);
+            Assert.Equal(2, job.Sources.Count);
+            Assert.Equal(@"E:\", job.Sources[1].Path);   // Laufwerkswurzel behält den \
+            Assert.True(job.Sources[1].IsFolder);
+        }
+
+        [Fact]
+        public void Erkennt_Windows1252_Umlaute()
+        {
+            byte[] data = Encoding.GetEncoding(1252).GetBytes("#Ziel = D:\\Sicherung\r\nC:\\Eigene Dateien\\Übersicht.txt\r\n");
+            BackupJob job = BackupJob.Parse(BackupJob.DecodeText(data));
+            Assert.Equal(@"C:\Eigene Dateien\Übersicht.txt", job.Sources.Single().Path);
+        }
+
+        [Fact]
+        public void Erkennt_UTF8_mit_BOM()
+        {
+            byte[] data = new UTF8Encoding(true).GetPreamble()
+                .Concat(Encoding.UTF8.GetBytes("#Ziel = D:\\Größe\r\n")).ToArray();
+            Assert.Equal(@"D:\Größe", BackupJob.Parse(BackupJob.DecodeText(data)).Target);
+        }
+
+        [Fact]
+        public void Schreiben_und_Lesen_ergibt_denselben_Auftrag()
+        {
+            var job = new BackupJob
+            {
+                Target = @"\\nas\backup",
+                SubFolder = @"PC1\HSBackup",
+                Mode = CopyMode.Alle,
+                DriveFolders = true,
+                UseArchiveBit = true,
+                ErrorLimit = 42,
+            };
+            job.Sources.Add(new BackupSource(@"C:\Daten\", true));
+            job.Sources.Add(new BackupSource(@"C:\boot.ini", false));
+
+            BackupJob copy = BackupJob.Parse(job.Serialize());
+            Assert.Equal(job.Serialize(), copy.Serialize());
+            Assert.Equal(42, copy.ErrorLimit);
+            Assert.Equal(@"C:\Daten", copy.Sources[0].Path);
+            Assert.Contains("C:\\Daten\\*.*\r\n", job.Serialize());
+        }
+
+        [Fact]
+        public void Doppelte_Quellen_werden_ignoriert()
+        {
+            BackupJob job = BackupJob.Parse("C:\\Daten\\*.*\r\nc:\\daten\\*.*\r\n");
+            Assert.Single(job.Sources);
+        }
+
+        [Theory]
+        [InlineData(@"D:", "", false, @"C:\Daten\Brief.txt", @"D:\Daten\Brief.txt")]
+        [InlineData(@"D:\Sicherung", "HSBackup", false, @"C:\Daten", @"D:\Sicherung\HSBackup\Daten")]
+        [InlineData(@"D:\Sicherung", "", true, @"C:\Daten\Brief.txt", @"D:\Sicherung\Disk_C\Daten\Brief.txt")]
+        [InlineData(@"D:\Sicherung", "", true, @"e:\", @"D:\Sicherung\Disk_E")]
+        [InlineData(@"D:\Sicherung", "", false, @"\\server\freigabe\Ordner", @"D:\Sicherung\UNC_server\freigabe\Ordner")]
+        [InlineData(@"\\nas\backup", "PC1", false, @"C:\Daten", @"\\nas\backup\PC1\Daten")]
+        public void Zielpfad_wird_richtig_gebildet(string target, string sub, bool drives, string source, string expected)
+        {
+            var job = new BackupJob { Target = target, SubFolder = sub, DriveFolders = drives };
+            Assert.Equal(expected, job.MapToTarget(source));
+        }
+    }
+}

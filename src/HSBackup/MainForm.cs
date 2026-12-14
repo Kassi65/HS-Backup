@@ -34,7 +34,7 @@ namespace HubeSoft.Backup
         }
 
         // „&“ markiert das Tastenkürzel (Alt + Buchstabe); jedes Kürzel nur einmal vergeben.
-        // Vergeben: D A H (Menü) · O T E (Quellen) · Z S N G L B I F W (Ziel/Optionen) · P R C (Aktionsleiste)
+        // Vergeben: D A H (Menü) · O T E (Quellen) · Z S N G L B I U F W (Ziel/Optionen) · P R C (Aktionsleiste)
         private const string StartText = "Backup sta&rten";
         private const string CancelText = "Abbre&chen";
 
@@ -89,6 +89,7 @@ namespace HubeSoft.Backup
         private readonly Label lblOptions = new Label { Text = "Optionen:", AutoSize = true };
         private readonly CheckBox chkDrive = new CheckBox { Text = "Laufwerks&buchstaben als Ordner (Disk_C)", AutoSize = true };
         private readonly CheckBox chkArchive = new CheckBox { Text = "Arch&ivbit auswerten und danach zurücksetzen", AutoSize = true };
+        private readonly CheckBox chkFolderTime = new CheckBox { Text = "Erstellzeit der Ordner a&us der Quelle übernehmen", AutoSize = true, Checked = true };
         private readonly Label lblLimit = new Label { Text = "&Fehlergrenze:", AutoSize = true };
         private readonly NumericUpDown numLimit = new NumericUpDown { Minimum = 1, Maximum = 1000000, Value = BackupJob.DefaultErrorLimit, ThousandsSeparator = true };
         private readonly Label lblLimitHint = new Label { Text = "Fehler – danach wird das Backup abgebrochen", AutoSize = true, UseMnemonic = false };
@@ -286,13 +287,14 @@ namespace HubeSoft.Backup
             settingsCard.Padding = new Padding(S(16), S(12), S(16), S(12));
             settingsCard.ColumnCount = 1;
             settingsCard.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            settingsCard.RowCount = 7;
-            for (int i = 0; i < 7; i++) settingsCard.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            settingsCard.RowCount = 8;
+            for (int i = 0; i < 8; i++) settingsCard.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
             var labels = new[] { lblTarget, lblSub, lblMode, lblOptions, lblLimit, lblRetries };
             int labelWidth = labels.Max(l => TextRenderer.MeasureText(l.Text.Replace("&", ""), Font).Width);
             var placeholder = new Label { AutoSize = true, UseMnemonic = false };   // leere Bezeichnung für die Beispielzeile
-            foreach (Label l in labels.Concat(new[] { placeholder }))
+            var placeholder2 = new Label { AutoSize = true, UseMnemonic = false };  // leere Bezeichnung für die zweite Optionszeile
+            foreach (Label l in labels.Concat(new[] { placeholder, placeholder2 }))
             {
                 l.Anchor = AnchorStyles.Left;
                 l.MinimumSize = new Size(labelWidth, 0);
@@ -329,6 +331,9 @@ namespace HubeSoft.Backup
             chkArchive.Margin = Padding.Empty;
             chkDrive.AccessibleDescription = "Legt im Ziel je Laufwerk einen Ordner an, z. B. Disk_C";
             chkArchive.AccessibleDescription = "Kopiert zusätzlich Dateien mit gesetztem Archivbit und setzt es danach zurück";
+            chkFolderTime.Anchor = AnchorStyles.Left;
+            chkFolderTime.Margin = Padding.Empty;
+            chkFolderTime.AccessibleDescription = "Ordner im Ziel erhalten dieselbe Erstellzeit wie in der Quelle, statt der Zeit der ersten Sicherung";
 
             // Zeile 5: Fehlergrenze
             numLimit.Width = S(110);
@@ -363,6 +368,7 @@ namespace HubeSoft.Backup
                 SettingsRow(3, lblSub, txtSub, lblSubHint),
                 SettingsRow(3, lblMode, rbChanged, rbAll),
                 SettingsRow(3, lblOptions, chkDrive, chkArchive),
+                SettingsRow(2, placeholder2, chkFolderTime),
                 SettingsRow(3, lblLimit, numLimit, lblLimitHint),
                 SettingsRow(3, lblRetries, numRetries, lblRetriesHint),
                 SettingsRow(1, placeholder, lblExample),
@@ -511,7 +517,7 @@ namespace HubeSoft.Backup
                 c.TextChanged += (s, e) => { MarkDirty(); UpdateExample(); };
             foreach (RadioButton rb in new[] { rbChanged, rbAll })
                 rb.CheckedChanged += (s, e) => MarkDirty();
-            foreach (CheckBox cb in new[] { chkDrive, chkArchive })
+            foreach (CheckBox cb in new[] { chkDrive, chkArchive, chkFolderTime })
                 cb.CheckedChanged += (s, e) => { MarkDirty(); UpdateExample(); };
             numLimit.ValueChanged += (s, e) => MarkDirty();
             numRetries.ValueChanged += (s, e) => MarkDirty();
@@ -668,7 +674,7 @@ namespace HubeSoft.Backup
             foreach (Button b in new[] { btnAddFolder, btnAddFiles, btnRemove, btnTarget, btnLog, btnStart })
                 StyleButton(b, (bool)b.Tag);
 
-            foreach (ButtonBase c in new ButtonBase[] { rbChanged, rbAll, chkDrive, chkArchive })
+            foreach (ButtonBase c in new ButtonBase[] { rbChanged, rbAll, chkDrive, chkArchive, chkFolderTime })
             {
                 c.FlatStyle = p.IsDark ? FlatStyle.Flat : FlatStyle.Standard;
                 c.ForeColor = p.Text;
@@ -814,6 +820,7 @@ namespace HubeSoft.Backup
                 rbChanged.Checked = job.Mode == CopyMode.NurGeaenderte;
                 chkDrive.Checked = job.DriveFolders;
                 chkArchive.Checked = job.UseArchiveBit;
+                chkFolderTime.Checked = job.KeepFolderCreationTime;
                 numLimit.Value = Math.Max(numLimit.Minimum, Math.Min(numLimit.Maximum, job.ErrorLimit));
                 numRetries.Value = Math.Max(numRetries.Minimum, Math.Min(numRetries.Maximum, job.Retries));
                 dirty = false;
@@ -839,6 +846,7 @@ namespace HubeSoft.Backup
                 Mode = rbAll.Checked ? CopyMode.Alle : CopyMode.NurGeaenderte,
                 DriveFolders = chkDrive.Checked,
                 UseArchiveBit = chkArchive.Checked,
+                KeepFolderCreationTime = chkFolderTime.Checked,
                 ErrorLimit = (int)numLimit.Value,
                 Retries = (int)numRetries.Value,
             };
@@ -1066,7 +1074,7 @@ namespace HubeSoft.Backup
         private void SetEditable(bool on)
         {
             foreach (Control c in new Control[] { btnAddFolder, btnAddFiles, txtTarget, btnTarget, txtSub,
-                         rbChanged, rbAll, chkDrive, chkArchive, numLimit, numRetries })
+                         rbChanged, rbAll, chkDrive, chkArchive, chkFolderTime, numLimit, numRetries })
                 c.Enabled = on;
             foreach (ToolStripMenuItem m in new[] { mnuNew, mnuOpen, mnuSave, mnuSaveAs, mnuShortcut })
                 m.Enabled = on;

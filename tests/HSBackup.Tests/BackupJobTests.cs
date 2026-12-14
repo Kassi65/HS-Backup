@@ -90,6 +90,18 @@ namespace HubeSoft.Backup.Tests
             Assert.Equal(expected, BackupJob.Parse(text).Retries);
         }
 
+        [Theory]
+        [InlineData("#Ziel = E:\\", true)]                 // ältere Aufträge: Standard ein
+        [InlineData("#OrdnerErstellzeit = 0", false)]
+        [InlineData("#OrdnerErstellzeit = 1", true)]
+        public void Ordner_Erstellzeit_wird_gelesen_und_geschrieben(string text, bool expected)
+        {
+            BackupJob job = BackupJob.Parse(text);
+            Assert.Equal(expected, job.KeepFolderCreationTime);
+            Assert.Equal(expected, BackupJob.Parse(job.Serialize()).KeepFolderCreationTime);
+            Assert.Contains($"#OrdnerErstellzeit = {(expected ? 1 : 0)}\r\n", job.Serialize());
+        }
+
         [Fact]
         public void Doppelte_Quellen_werden_ignoriert()
         {

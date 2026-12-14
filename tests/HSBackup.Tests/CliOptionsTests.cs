@@ -58,6 +58,14 @@ namespace HubeSoft.Backup.Tests
             Assert.False(o.Quiet);
         }
 
+        [Fact]
+        public void Ordnerzeit_ist_Standard_und_abschaltbar()
+        {
+            Assert.True(Parse("/quelle", @"C:\Ordner", "/ziel", @"E:\").Job.KeepFolderCreationTime);
+            Assert.False(Parse("/quelle", @"C:\Ordner", "/ziel", @"E:\", "/keineordnerzeit").Job.KeepFolderCreationTime);
+            Assert.True(Parse("/quelle", @"C:\Ordner", "/ziel", @"E:\", "/keineordnerzeit", "/ordnerzeit").Job.KeepFolderCreationTime);
+        }
+
         [Theory]
         [InlineData("0", 0)]
         [InlineData("100", 100)]

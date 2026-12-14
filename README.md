@@ -12,6 +12,7 @@ Einfaches Backup für Windows: Ordner (samt Unterordnern) und einzelne Dateien w
 - Quellen per Drag & Drop oder Auswahldialog: ganze Ordner samt Unterordnern oder einzelne Dateien
 - Nur geänderte und neue Dateien kopieren (Standard) oder immer alle
 - Optional je Laufwerk ein eigener Ordner (`Disk_C` …) und Auswertung des Archivbits
+- Erstellzeit der Ordner wird aus der Quelle übernommen (abschaltbar)
 - Einstellbare Wiederholungen bei Fehlern (z. B. kurz gesperrte Dateien oder Netzwerkaussetzer)
 - Keine halb kopierten Dateien bei Abbruch; Zeitstempel bleiben erhalten; lange Pfade (> 260 Zeichen)
 - Ergebnis je Quelle in der Liste, ausführliches Protokoll je Lauf
@@ -69,6 +70,8 @@ HS-Backup-cli.exe /quelle <Pfad> [/quelle <Pfad> …] /ziel <Ordner> [Optionen]
 /geaendert            nur geänderte und neue Dateien kopieren
 /laufwerksordner      im Ziel je Laufwerk ein Ordner (Disk_C …)
 /archivbit            Archivbit auswerten und danach zurücksetzen
+/ordnerzeit           Erstellzeit der Ordner aus der Quelle übernehmen (Standard)
+/keineordnerzeit      Erstellzeit der Ordner nicht übernehmen
 /fehlergrenze <n>     Abbruch nach mehr als n Fehlern (Standard 1000)
 /wiederholungen <n>   erneute Versuche je Datei nach einem Fehler, 0–100 (Standard 1)
 /speichern <Datei.bu> Auftrag als .bu-Datei speichern, ohne zu sichern
@@ -96,6 +99,7 @@ Strg+C bricht sauber ab (Exitcode `2`); die Exitcodes und Protokolle sind diesel
 #ArchivBit = 0         1 = Archivbit auswerten und zurücksetzen
 #Fehlergrenze = 1000
 #Wiederholungen = 1    erneute Versuche je Datei nach einem Fehler (0–100)
+#OrdnerErstellzeit = 1 1 = Erstellzeit der Ordner aus der Quelle übernehmen
 C:\Users\Name\Documents\*.*
 C:\Users\Name\Desktop\Wichtig.txt
 ```

@@ -47,6 +47,7 @@ namespace HubeSoft.Backup
             sb.AppendLine($"Auftrag:     {jobPath ?? (unsavedName != null ? $"({unsavedName})" : "(nicht gespeichert)")}");
             sb.AppendLine($"Ziel:        {job.TargetRoot}");
             sb.AppendLine($"Kopieren:    {(job.Mode == CopyMode.Alle ? "alle Dateien" : "nur geänderte Dateien")}");
+            sb.AppendLine($"Ordnerzeit:  {(job.KeepFolderCreationTime ? "Erstellzeit aus der Quelle übernommen" : "nicht übernommen")}");
             sb.AppendLine($"Wiederholen: {(job.Retries == 0 ? "nein" : job.Retries == 1 ? "1-mal je Datei nach einem Fehler" : $"bis zu {job.Retries}-mal je Datei nach einem Fehler")}");
             sb.AppendLine($"Ergebnis:    {Summary(r)}");
             sb.AppendLine();

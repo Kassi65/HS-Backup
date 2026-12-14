@@ -30,6 +30,8 @@ namespace HubeSoft.Backup
             "  /geaendert            nur geänderte und neue Dateien kopieren.\r\n" +
             "  /laufwerksordner      im Ziel je Laufwerk ein Ordner (Disk_C ...).\r\n" +
             "  /archivbit            Archivbit auswerten und danach zurücksetzen.\r\n" +
+            "  /ordnerzeit           Erstellzeit der Ordner aus der Quelle übernehmen (Standard).\r\n" +
+            "  /keineordnerzeit      Ordner im Ziel behalten ihre eigene Erstellzeit.\r\n" +
             "  /fehlergrenze <n>     Abbruch nach mehr als n Fehlern (Standard 1000).\r\n" +
             "  /wiederholungen <n>   erneute Versuche je Datei nach einem Fehler, 0-100\r\n" +
             "                        (Standard 1).\r\n" +
@@ -86,6 +88,7 @@ namespace HubeSoft.Backup
             string target = null, folder = null, save = null;
             CopyMode? mode = null;
             bool driveFolders = false, archiveBit = false;
+            bool? folderTime = null;
             int? errorLimit = null, retries = null;
 
             for (int i = 0; i < args.Count; i++)
@@ -120,6 +123,10 @@ namespace HubeSoft.Backup
                         driveFolders = true; break;
                     case "archivbit":
                         archiveBit = true; break;
+                    case "ordnerzeit":
+                        folderTime = true; break;
+                    case "keineordnerzeit":
+                        folderTime = false; break;
                     case "fehlergrenze":
                         errorLimit = Number(Value(args, ref i, a), a, 1, int.MaxValue); break;
                     case "wiederholungen":
@@ -155,6 +162,7 @@ namespace HubeSoft.Backup
             if (mode != null) Job.Mode = mode.Value;
             if (driveFolders) Job.DriveFolders = true;
             if (archiveBit) Job.UseArchiveBit = true;
+            if (folderTime != null) Job.KeepFolderCreationTime = folderTime.Value;
             if (errorLimit != null) Job.ErrorLimit = errorLimit.Value;
             if (retries != null) Job.Retries = retries.Value;
 

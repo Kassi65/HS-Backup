@@ -277,6 +277,52 @@ namespace HubeSoft.Backup.Tests
             }
         }
 
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void Erstellzeit_der_Ordner_wird_auf_Wunsch_uebernommen(bool keep)
+        {
+            Write(@"Alt\Unter\a.txt", "A");
+            var altZeit = new DateTime(2001, 2, 3, 4, 5, 6, DateTimeKind.Utc);
+            var unterZeit = new DateTime(2005, 6, 7, 8, 9, 10, DateTimeKind.Utc);
+            var quellZeit = new DateTime(1999, 1, 2, 3, 4, 5, DateTimeKind.Utc);
+            Directory.SetCreationTimeUtc(Path.Combine(src, "Alt"), altZeit);
+            Directory.SetCreationTimeUtc(Path.Combine(src, @"Alt\Unter"), unterZeit);
+            Directory.SetCreationTimeUtc(src, quellZeit);
+
+            // Quelle ist der Unterordner „Alt“: „quelle“ darüber wird im Ziel mit angelegt
+            var job = new BackupJob { Target = dst, KeepFolderCreationTime = keep };
+            job.Sources.Add(new BackupSource(Path.Combine(src, "Alt"), true));
+            Assert.True(Run(job).Success);
+
+            DateTime Zeit(string rel) => Directory.GetCreationTimeUtc(job.MapToTarget(Path.Combine(src, rel)));
+            if (keep)
+            {
+                Assert.Equal(altZeit, Zeit("Alt"));
+                Assert.Equal(unterZeit, Zeit(@"Alt\Unter"));
+                Assert.Equal(quellZeit, Directory.GetCreationTimeUtc(job.MapToTarget(src)));
+            }
+            else
+            {
+                Assert.NotEqual(altZeit, Zeit("Alt"));
+                Assert.NotEqual(unterZeit, Zeit(@"Alt\Unter"));
+            }
+        }
+
+        [Fact]
+        public void Erstellzeit_wird_auch_bei_vorhandenem_Zielordner_und_Einzeldatei_gesetzt()
+        {
+            string f = Write(@"Ordner\b.txt", "B");
+            var zeit = new DateTime(2010, 10, 10, 10, 10, 10, DateTimeKind.Utc);
+            Directory.SetCreationTimeUtc(Path.Combine(src, "Ordner"), zeit);
+            var job = new BackupJob { Target = dst };
+            job.Sources.Add(new BackupSource(f, false));
+            Directory.CreateDirectory(job.MapToTarget(Path.Combine(src, "Ordner")));   // schon von früher vorhanden
+
+            Assert.True(Run(job).Success);
+            Assert.Equal(zeit, Directory.GetCreationTimeUtc(job.MapToTarget(Path.Combine(src, "Ordner"))));
+        }
+
         [Fact]
         public void Abbruch_wird_gemeldet()
         {

@@ -209,11 +209,13 @@ namespace HubeSoft.Backup
                 string dstDir = Path.GetDirectoryName(job.MapToTarget(srcPath));
                 try { Directory.CreateDirectory(LongPath.Of(dstDir)); }
                 catch (Exception ex) when (IsIoError(ex)) { AddError(sr, dstDir, "Zielordner kann nicht angelegt werden: " + ex.Message); return; }
+                KeepFolderAndParentTimes(Path.GetDirectoryName(srcPath));
                 CopyIfNeeded(sr, fi, srcPath, Path.Combine(dstDir, fi.Name));
                 return;
             }
 
             if (!Directory.Exists(LongPath.Of(srcPath))) { AddError(sr, srcPath, "Ordner nicht gefunden."); return; }
+            bool first = true;
 
             foreach (string dir in WalkFolders(srcPath, (path, ex) => AddError(sr, path, ex.Message)))
             {
@@ -224,6 +226,8 @@ namespace HubeSoft.Backup
                     AddError(sr, dstDir, "Zielordner kann nicht angelegt werden: " + ex.Message);
                     continue;
                 }
+                if (first) { KeepFolderAndParentTimes(Path.GetDirectoryName(dir)); first = false; }
+                KeepCreationTime(dir, dstDir);
 
                 List<FileInfo> files;
                 try { files = new DirectoryInfo(LongPath.Of(dir)).EnumerateFiles().ToList(); }
@@ -265,6 +269,39 @@ namespace HubeSoft.Backup
                     if (IsSameOrInside(path, targetRoot)) continue;
                     stack.Push(path);
                 }
+            }
+        }
+
+        /// <summary>
+        /// Übernimmt die Erstellzeit eines Quellordners für seinen Zielordner (Option „Erstellzeit der Ordner
+        /// übernehmen“). Laufwerks- und Freigabewurzeln bleiben unberührt; Fehler (z. B. Ziel unterstützt
+        /// keine Erstellzeit) sind kein Backup-Fehler.
+        /// </summary>
+        private void KeepCreationTime(string srcDir, string dstDir)
+        {
+            if (!job.KeepFolderCreationTime) return;
+            try
+            {
+                if (string.Equals(Path.GetPathRoot(srcDir)?.TrimEnd('\\'), srcDir.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)) return;
+                DateTime t = Directory.GetCreationTimeUtc(LongPath.Of(srcDir));
+                if (Directory.GetCreationTimeUtc(LongPath.Of(dstDir)) != t)
+                    Directory.SetCreationTimeUtc(LongPath.Of(dstDir), t);
+            }
+            catch (Exception ex) when (IsIoError(ex)) { }
+        }
+
+        /// <summary>
+        /// Die übergeordneten Ordner einer Quelle werden im Ziel mit angelegt – auch sie erhalten ihre
+        /// Erstellzeit (<paramref name="dir"/> selbst und alle darüber bis unterhalb der Wurzel).
+        /// </summary>
+        private void KeepFolderAndParentTimes(string dir)
+        {
+            if (!job.KeepFolderCreationTime) return;
+            while (!string.IsNullOrEmpty(dir) && Path.GetDirectoryName(dir) != null)
+            {
+                string dst = job.MapToTarget(dir);
+                if (Directory.Exists(LongPath.Of(dst))) KeepCreationTime(dir, dst);
+                dir = Path.GetDirectoryName(dir);
             }
         }
 

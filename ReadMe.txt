@@ -1,4 +1,4 @@
-﻿HS-Backup 2.0.0
+﻿HS-Backup 2.0.1
 ===============
 HubeSoft – MIT-Lizenz – https://hubesoft.de
 
@@ -121,6 +121,8 @@ Quelltext und Downloads: https://github.com/Kassi65/HS-Backup
 
 Versionen
 ---------
+2.0.1  Verweise auf die Webseite https://hubesoft.de (Menü "Hilfe",
+       Über-Dialog, Windows-App-Liste).
 2.0.0  Neuentwicklung in C# als 64-Bit-Programm: neues Design (hell, dunkel,
        Kontrastdesign), Drag & Drop, Ergebnis je Quelle, Protokolle,
        Automatikmodus mit Exitcodes, lange Pfade, barrierearm.

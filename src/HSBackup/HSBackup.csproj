@@ -19,7 +19,7 @@
   <!-- Versions- und Herstellerangaben (erscheinen in den Dateieigenschaften der exe).
        Die Version wird nur hier gepflegt; build.ps1 und die Oberfläche lesen sie von hier. -->
   <PropertyGroup>
-    <Version>2.0.0</Version>
+    <Version>2.0.1</Version>
     <AssemblyTitle>HS-Backup – Dateien und Ordner sichern</AssemblyTitle>
     <Description>Sichert Dateien und Ordner anhand von Backup-Aufträgen in ein Zielverzeichnis.</Description>
     <Product>HS-Backup</Product>

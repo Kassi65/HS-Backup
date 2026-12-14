@@ -34,7 +34,7 @@ namespace HubeSoft.Backup
         }
 
         // „&“ markiert das Tastenkürzel (Alt + Buchstabe); jedes Kürzel nur einmal vergeben.
-        // Vergeben: D A H (Menü) · O T E (Quellen) · Z S N G L B I F (Ziel/Optionen) · P R C (Aktionsleiste)
+        // Vergeben: D A H (Menü) · O T E (Quellen) · Z S N G L B I F W (Ziel/Optionen) · P R C (Aktionsleiste)
         private const string StartText = "Backup sta&rten";
         private const string CancelText = "Abbre&chen";
 
@@ -92,6 +92,9 @@ namespace HubeSoft.Backup
         private readonly Label lblLimit = new Label { Text = "&Fehlergrenze:", AutoSize = true };
         private readonly NumericUpDown numLimit = new NumericUpDown { Minimum = 1, Maximum = 1000000, Value = BackupJob.DefaultErrorLimit, ThousandsSeparator = true };
         private readonly Label lblLimitHint = new Label { Text = "Fehler – danach wird das Backup abgebrochen", AutoSize = true, UseMnemonic = false };
+        private readonly Label lblRetries = new Label { Text = "&Wiederholungen bei Fehlern:", AutoSize = true };
+        private readonly NumericUpDown numRetries = new NumericUpDown { Minimum = 0, Maximum = BackupJob.MaxRetries, Value = BackupJob.DefaultRetries };
+        private readonly Label lblRetriesHint = new Label { Text = "So oft wird eine Datei nach einem Fehler erneut versucht (0 bis 100)", AutoSize = true, UseMnemonic = false };
         private readonly Label lblExample = new Label { AutoSize = false, AutoEllipsis = true, UseMnemonic = false };
         private readonly ToolTip toolTip = new ToolTip();
 
@@ -283,10 +286,10 @@ namespace HubeSoft.Backup
             settingsCard.Padding = new Padding(S(16), S(12), S(16), S(12));
             settingsCard.ColumnCount = 1;
             settingsCard.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            settingsCard.RowCount = 6;
-            for (int i = 0; i < 6; i++) settingsCard.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            settingsCard.RowCount = 7;
+            for (int i = 0; i < 7; i++) settingsCard.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
-            var labels = new[] { lblTarget, lblSub, lblMode, lblOptions, lblLimit };
+            var labels = new[] { lblTarget, lblSub, lblMode, lblOptions, lblLimit, lblRetries };
             int labelWidth = labels.Max(l => TextRenderer.MeasureText(l.Text.Replace("&", ""), Font).Width);
             var placeholder = new Label { AutoSize = true, UseMnemonic = false };   // leere Bezeichnung für die Beispielzeile
             foreach (Label l in labels.Concat(new[] { placeholder }))
@@ -338,7 +341,18 @@ namespace HubeSoft.Backup
             lblLimitHint.Anchor = AnchorStyles.Left;
             lblLimitHint.Margin = new Padding(S(12), 0, 0, 0);
 
-            // Zeile 6: Beispiel, wohin gesichert wird
+            // Zeile 6: Wiederholungen bei Fehlern
+            numRetries.Width = S(110);
+            numRetries.Anchor = AnchorStyles.Left;
+            numRetries.Margin = Padding.Empty;
+            numRetries.TextAlign = HorizontalAlignment.Right;
+            numRetries.AccessibleName = "Wiederholungen bei Fehlern";
+            numRetries.AccessibleDescription = lblRetriesHint.Text;
+            if (numRetries.Controls.Count > 0) numRetries.Controls[0].AccessibleName = "Wiederholungen erhöhen oder verringern";
+            lblRetriesHint.Anchor = AnchorStyles.Left;
+            lblRetriesHint.Margin = new Padding(S(12), 0, 0, 0);
+
+            // Zeile 7: Beispiel, wohin gesichert wird
             lblExample.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             lblExample.Height = TextRenderer.MeasureText("Ag", Font).Height + S(2);
             lblExample.Margin = Padding.Empty;
@@ -350,9 +364,10 @@ namespace HubeSoft.Backup
                 SettingsRow(3, lblMode, rbChanged, rbAll),
                 SettingsRow(3, lblOptions, chkDrive, chkArchive),
                 SettingsRow(3, lblLimit, numLimit, lblLimitHint),
+                SettingsRow(3, lblRetries, numRetries, lblRetriesHint),
                 SettingsRow(1, placeholder, lblExample),
             };
-            rows[5].Margin = new Padding(0, S(6), 0, S(2));
+            rows[rows.Length - 1].Margin = new Padding(0, S(6), 0, S(2));
             for (int i = 0; i < rows.Length; i++)
             {
                 rows[i].TabIndex = i;
@@ -499,6 +514,7 @@ namespace HubeSoft.Backup
             foreach (CheckBox cb in new[] { chkDrive, chkArchive })
                 cb.CheckedChanged += (s, e) => { MarkDirty(); UpdateExample(); };
             numLimit.ValueChanged += (s, e) => MarkDirty();
+            numRetries.ValueChanged += (s, e) => MarkDirty();
 
             // Menü „Datei“
             mnuNew.Click += (s, e) => { if (ConfirmDiscard()) LoadJob(null, new BackupJob()); };
@@ -630,12 +646,12 @@ namespace HubeSoft.Backup
             progress.Palette = p;
 
             // Texte auf den Karten
-            foreach (Label l in new[] { lblListTitle, lblTarget, lblSub, lblMode, lblOptions, lblLimit })
+            foreach (Label l in new[] { lblListTitle, lblTarget, lblSub, lblMode, lblOptions, lblLimit, lblRetries })
             {
                 l.ForeColor = p.Text;
                 l.BackColor = p.Card;
             }
-            foreach (Label l in new[] { lblCount, lblSubHint, lblLimitHint, lblExample })
+            foreach (Label l in new[] { lblCount, lblSubHint, lblLimitHint, lblRetriesHint, lblExample })
             {
                 l.ForeColor = p.SubtleText;
                 l.BackColor = p.Card;
@@ -659,7 +675,7 @@ namespace HubeSoft.Backup
                 c.BackColor = p.Card;
             }
 
-            foreach (Control c in new Control[] { txtTarget, txtSub, numLimit })
+            foreach (Control c in new Control[] { txtTarget, txtSub, numLimit, numRetries })
             {
                 c.BackColor = p.InputBack;
                 c.ForeColor = p.Text;
@@ -799,6 +815,7 @@ namespace HubeSoft.Backup
                 chkDrive.Checked = job.DriveFolders;
                 chkArchive.Checked = job.UseArchiveBit;
                 numLimit.Value = Math.Max(numLimit.Minimum, Math.Min(numLimit.Maximum, job.ErrorLimit));
+                numRetries.Value = Math.Max(numRetries.Minimum, Math.Min(numRetries.Maximum, job.Retries));
                 dirty = false;
                 lastLog = null;
                 progress.Value = 0;
@@ -806,6 +823,8 @@ namespace HubeSoft.Backup
                 lblFile.Text = "";
             }
             finally { loading = false; }
+            // beim nächsten Start ohne Parameter wieder diesen Auftrag öffnen (nicht bei Läufen der Aufgabenplanung)
+            if (!auto && path != null && File.Exists(path)) Settings.SaveLastJob(path);
             UpdateTitle();
             UpdateExample();
             UpdateUi();
@@ -821,6 +840,7 @@ namespace HubeSoft.Backup
                 DriveFolders = chkDrive.Checked,
                 UseArchiveBit = chkArchive.Checked,
                 ErrorLimit = (int)numLimit.Value,
+                Retries = (int)numRetries.Value,
             };
             foreach (ListViewItem i in list.Items) job.Sources.Add(((Entry)i.Tag).Source);
             return job;
@@ -871,6 +891,7 @@ namespace HubeSoft.Backup
                 ReadJob().Save(path);
                 jobPath = path;
                 dirty = false;
+                if (!auto) Settings.SaveLastJob(path);
                 UpdateTitle();
                 return true;
             }
@@ -1045,7 +1066,7 @@ namespace HubeSoft.Backup
         private void SetEditable(bool on)
         {
             foreach (Control c in new Control[] { btnAddFolder, btnAddFiles, txtTarget, btnTarget, txtSub,
-                         rbChanged, rbAll, chkDrive, chkArchive, numLimit })
+                         rbChanged, rbAll, chkDrive, chkArchive, numLimit, numRetries })
                 c.Enabled = on;
             foreach (ToolStripMenuItem m in new[] { mnuNew, mnuOpen, mnuSave, mnuSaveAs, mnuShortcut })
                 m.Enabled = on;

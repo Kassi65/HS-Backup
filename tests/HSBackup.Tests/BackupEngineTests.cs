@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using Xunit;
 
 namespace HubeSoft.Backup.Tests
@@ -19,6 +20,7 @@ namespace HubeSoft.Backup.Tests
             src = Path.Combine(root, "quelle");
             dst = Path.Combine(root, "ziel");
             Directory.CreateDirectory(src);
+            BackupEngine.RetryDelay = TimeSpan.FromMilliseconds(50);   // Tests nicht unnötig warten lassen
         }
 
         public void Dispose()
@@ -210,6 +212,7 @@ namespace HubeSoft.Backup.Tests
                 }
                 BackupJob job = Job();
                 job.ErrorLimit = 1;
+                job.Retries = 0;
 
                 BackupResult r = Run(job);
 
@@ -218,6 +221,60 @@ namespace HubeSoft.Backup.Tests
                 Assert.Equal(1, r.ExitCode);
             }
             finally { locks.ForEach(l => l.Dispose()); }
+        }
+
+        [Fact]
+        public async Task Gesperrte_Datei_wird_nach_Freigabe_beim_erneuten_Versuch_kopiert()
+        {
+            string f = Write("gesperrt.txt", "inhalt");
+            BackupJob job = Job();
+            job.Retries = BackupJob.MaxRetries;   // 100 × 50 ms – reicht, bis die Sperre aufgehoben ist
+            BackupResult r;
+            using (var lockStream = new FileStream(f, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                Task<BackupResult> run = Task.Run(() => Run(job));
+                await Task.Delay(500);
+                lockStream.Dispose();
+                r = await run;
+            }
+
+            Assert.True(r.Success, string.Join("; ", r.Errors.Select(e => e.Message)));
+            Assert.Equal(1, r.Copied);
+            Assert.Equal(1, r.Retried);
+            Assert.Equal("inhalt", File.ReadAllText(Mapped(job, "gesperrt.txt")));
+            Assert.Contains("nach Wiederholung", BackupLog.Summary(r));
+        }
+
+        [Fact]
+        public void Dauerhaft_gesperrte_Datei_ergibt_einen_Fehler_nach_allen_Versuchen()
+        {
+            string f = Write("gesperrt.txt", "x");
+            Write("frei.txt", "y");
+            BackupJob job = Job();
+            job.Retries = 2;
+            using (new FileStream(f, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                BackupResult r = Run(job);
+
+                BackupError e = Assert.Single(r.Errors);
+                Assert.Contains("nach 3 Versuchen", e.Message);
+                Assert.Equal(1, r.Copied);
+                Assert.Equal(1, r.ExitCode);
+            }
+            Assert.Empty(Directory.GetFiles(dst, "*" + BackupEngine.PartSuffix, SearchOption.AllDirectories));
+        }
+
+        [Fact]
+        public void Ohne_Wiederholung_zaehlt_der_erste_Fehler()
+        {
+            string f = Write("gesperrt.txt", "x");
+            BackupJob job = Job();
+            job.Retries = 0;
+            using (new FileStream(f, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                BackupError e = Assert.Single(Run(job).Errors);
+                Assert.DoesNotContain("Versuchen", e.Message);
+            }
         }
 
         [Fact]

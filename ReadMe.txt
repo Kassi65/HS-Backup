@@ -1,4 +1,4 @@
-﻿HS-Backup 2.0.1
+﻿HS-Backup 2.1.0
 ===============
 HubeSoft – MIT-Lizenz – https://hubesoft.de
 
@@ -38,10 +38,11 @@ Bedienung
 3. "Backup starten" klicken.
 
 Der Auftrag (Quellen, Ziel, Optionen) wird beim Start des Backups automatisch
-gespeichert. Ohne weitere Angabe ist das der Standardauftrag
+gespeichert. Beim ersten Start ist das der Standardauftrag
   %APPDATA%\HubeSoft\HS-Backup\default.bu
 Über das Menü "Datei" lassen sich weitere Aufträge anlegen, öffnen und
-speichern.
+speichern. Beim nächsten Programmstart wird automatisch der zuletzt
+geöffnete oder gespeicherte Auftrag wieder geladen.
 
 Optionen
 --------
@@ -62,6 +63,11 @@ Fehlergrenze:
   Dateien, die nicht gelesen werden können (z. B. weil sie geöffnet sind),
   werden übersprungen und im Protokoll aufgeführt. Treten mehr Fehler als
   angegeben auf, bricht das Backup ab (Standard 1000).
+Wiederholungen bei Fehlern:
+  Lässt sich eine Datei nicht kopieren (z. B. kurz gesperrt oder Netzwerk
+  kurz getrennt), wird sie nach einer Sekunde erneut versucht – so oft wie
+  angegeben (0 bis 100, Standard 1). Erst wenn alle Versuche scheitern,
+  zählt das als Fehler.
 
 Hinweise
 --------
@@ -95,7 +101,7 @@ Hinweise
 
 Kommandozeile und Aufgabenplanung
 ---------------------------------
-  HS-Backup.exe                     öffnet den Standardauftrag
+  HS-Backup.exe                     öffnet den zuletzt verwendeten Auftrag
   HS-Backup.exe Auftrag.bu          öffnet den Auftrag und startet sofort
   HS-Backup.exe Auftrag.bu /auto    startet und schließt danach ohne Rückfrage
   HS-Backup.exe /?                  zeigt die Hilfe
@@ -110,6 +116,38 @@ Regelmäßiges Backup mit der Windows-Aufgabenplanung:
   Aufgabe erstellen > Aktion "Programm starten" > Programm: HS-Backup.exe,
   Argumente: "C:\Pfad\zum\Auftrag.bu" /auto
 
+Befehlszeilenprogramm HS-Backup-cli.exe (ohne Fenster)
+------------------------------------------------------
+HS-Backup-cli.exe liegt neben HS-Backup.exe und sichert ohne Fenster; der
+Fortschritt und das Ergebnis erscheinen in der Konsole. Quellen und Ziel
+können direkt angegeben werden – eine .bu-Datei ist nicht nötig:
+
+  HS-Backup-cli.exe Auftrag.bu [Optionen]
+  HS-Backup-cli.exe /quelle <Pfad> [/quelle <Pfad> ...] /ziel <Ordner> [Optionen]
+
+  /quelle <Pfad>        Ordner (samt Unterordnern) oder Datei; mehrfach möglich
+  /ziel <Ordner>        Zielordner (Laufwerk, Ordner oder \\Server\Freigabe)
+  /ordner <Name>        Sicherungsordner im Ziel
+  /alle                 alle Dateien kopieren (Standard: nur geänderte und neue)
+  /geaendert            nur geänderte und neue Dateien kopieren
+  /laufwerksordner      im Ziel je Laufwerk ein Ordner (Disk_C ...)
+  /archivbit            Archivbit auswerten und danach zurücksetzen
+  /fehlergrenze <n>     Abbruch nach mehr als n Fehlern (Standard 1000)
+  /wiederholungen <n>   erneute Versuche je Datei nach einem Fehler, 0-100
+                        (Standard 1)
+  /speichern <Datei.bu> Auftrag als .bu-Datei speichern, ohne zu sichern
+  /ruhig                keine Fortschrittsanzeige, nur das Ergebnis
+  /?                    Hilfe
+
+Mit einer .bu-Datei ergänzen bzw. überschreiben die Optionen deren Angaben.
+Strg+C bricht den Lauf sauber ab. Die Exitcodes sind dieselben wie oben;
+das Protokoll wird wie bei HS-Backup.exe gespeichert.
+
+Beispiele:
+  HS-Backup-cli.exe /quelle "C:\Eigene Dateien" /quelle C:\Mail\post.pst /ziel E:\ /ordner PC1
+  HS-Backup-cli.exe Auftrag.bu /alle /wiederholungen 3
+  HS-Backup-cli.exe /quelle C:\Daten /ziel \\nas\backup /speichern C:\Auftraege\nas.bu
+
 Aufträge aus HS-Backup 1.x (*.bu) können unverändert geöffnet werden.
 
 Lizenz
@@ -121,6 +159,10 @@ Quelltext und Downloads: https://github.com/Kassi65/HS-Backup
 
 Versionen
 ---------
+2.1.0  Befehlszeilenprogramm HS-Backup-cli.exe: Backup ohne Fenster, Quellen
+       und Ziel direkt als Parameter, Fortschritt und Ergebnis in der
+       Konsole. Neue Option "Wiederholungen bei Fehlern" (0 bis 100,
+       Standard 1). Beim Start wird der zuletzt verwendete Auftrag geladen.
 2.0.1  Verweise auf die Webseite https://hubesoft.de (Menü "Hilfe",
        Über-Dialog, Windows-App-Liste).
 2.0.0  Neuentwicklung in C# als 64-Bit-Programm: neues Design (hell, dunkel,

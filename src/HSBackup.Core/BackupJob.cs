@@ -7,10 +7,10 @@ using System.Text;
 namespace HubeSoft.Backup
 {
     /// <summary>Was kopiert wird: nur geänderte Dateien (Standard) oder immer alle.</summary>
-    internal enum CopyMode { Alle = 0, NurGeaenderte = 1 }
+    public enum CopyMode { Alle = 0, NurGeaenderte = 1 }
 
     /// <summary>Eine Quelle: ganzer Ordner samt Unterordnern oder eine einzelne Datei.</summary>
-    internal sealed class BackupSource : IEquatable<BackupSource>
+    public sealed class BackupSource : IEquatable<BackupSource>
     {
         public BackupSource(string path, bool isFolder)
         {
@@ -63,17 +63,19 @@ namespace HubeSoft.Backup
     /// #LW-Bezeichner = 1     (Unterordner Disk_C usw. im Ziel)
     /// #ArchivBit = 0         (Archivbit auswerten und zurücksetzen)
     /// #Fehlergrenze = 1000   (neu in 2.0)
+    /// #Wiederholungen = 1    (erneute Versuche je Datei nach einem Fehler, 0–100; neu in 2.1)
     /// C:\Daten\*.*           (Ordner samt Unterordnern)
     /// C:\Pfad\datei.txt      (einzelne Datei)
     /// </code>
     /// Gelesen wird auch das ältere Format ohne „#“ (z. B. „Ziel = d:“).
     /// </summary>
-    internal sealed class BackupJob
+    public sealed class BackupJob
     {
         public const int DefaultErrorLimit = 1000;
+        public const int DefaultRetries = 1, MaxRetries = 100;
 
         private static readonly string[] HeaderKeys =
-            { "Ziel", "BackupPfadName", "Option", "LW-Bezeichner", "ArchivBit", "Fehlergrenze" };
+            { "Ziel", "BackupPfadName", "Option", "LW-Bezeichner", "ArchivBit", "Fehlergrenze", "Wiederholungen" };
 
         public string Target { get; set; } = "";
         public string SubFolder { get; set; } = "";
@@ -81,6 +83,16 @@ namespace HubeSoft.Backup
         public bool DriveFolders { get; set; }
         public bool UseArchiveBit { get; set; }
         public int ErrorLimit { get; set; } = DefaultErrorLimit;
+
+        private int retries = DefaultRetries;
+
+        /// <summary>So oft wird eine Datei nach einem Fehler erneut versucht (0–100, Standard 1).</summary>
+        public int Retries
+        {
+            get => retries;
+            set => retries = Math.Max(0, Math.Min(MaxRetries, value));
+        }
+
         public List<BackupSource> Sources { get; } = new List<BackupSource>();
 
         // ------------------------------------------------------------------ Lesen
@@ -159,6 +171,9 @@ namespace HubeSoft.Backup
                 case "Fehlergrenze":
                     if (int.TryParse(value, out int limit) && limit > 0) ErrorLimit = limit;
                     break;
+                case "Wiederholungen":
+                    if (int.TryParse(value, out int retry)) Retries = retry;
+                    break;
             }
         }
 
@@ -180,6 +195,7 @@ namespace HubeSoft.Backup
             sb.Append("#LW-Bezeichner = ").Append(DriveFolders ? 1 : 0).Append("\r\n");
             sb.Append("#ArchivBit = ").Append(UseArchiveBit ? 1 : 0).Append("\r\n");
             sb.Append("#Fehlergrenze = ").Append(ErrorLimit).Append("\r\n");
+            sb.Append("#Wiederholungen = ").Append(Retries).Append("\r\n");
             foreach (BackupSource s in Sources) sb.Append(s.ToLine()).Append("\r\n");
             return sb.ToString();
         }

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Kopierlogik, Auftragsformat und Protokoll – gemeinsam für Oberfläche und Befehlszeile -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>HSBackup.Core</AssemblyName>
+    <AssemblyTitle>HS-Backup – Kopierlogik</AssemblyTitle>
+    <Description>Gemeinsame Kopierlogik von HS-Backup.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="HSBackup.Tests" />
+  </ItemGroup>
+
+</Project>

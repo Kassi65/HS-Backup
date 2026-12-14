@@ -7,10 +7,10 @@ using System.Threading;
 
 namespace HubeSoft.Backup
 {
-    internal enum BackupPhase { Zaehlen, Kopieren, Fertig }
+    public enum BackupPhase { Zaehlen, Kopieren, Fertig }
 
     /// <summary>Zwischenstand für die Oberfläche (wird gedrosselt gemeldet).</summary>
-    internal sealed class BackupProgress
+    public sealed class BackupProgress
     {
         public BackupPhase Phase { get; set; }
         public int SourceIndex { get; set; }
@@ -21,7 +21,7 @@ namespace HubeSoft.Backup
         public int Errors { get; set; }
     }
 
-    internal sealed class BackupError
+    public sealed class BackupError
     {
         public BackupError(string path, string message) { Path = path; Message = message; }
         public string Path { get; }
@@ -29,7 +29,7 @@ namespace HubeSoft.Backup
     }
 
     /// <summary>Ergebnis je Quelle (für die Spalte „Ergebnis“ und das Protokoll).</summary>
-    internal sealed class SourceResult
+    public sealed class SourceResult
     {
         public SourceResult(BackupSource source) { Source = source; }
         public BackupSource Source { get; }
@@ -37,10 +37,12 @@ namespace HubeSoft.Backup
         public long Copied { get; set; }
         public long Bytes { get; set; }
         public int Errors { get; set; }
+        /// <summary>Dateien, die erst nach mindestens einer Wiederholung kopiert werden konnten.</summary>
+        public long Retried { get; set; }
         public bool Done { get; set; }
     }
 
-    internal sealed class BackupResult
+    public sealed class BackupResult
     {
         public DateTime Started { get; set; }
         public TimeSpan Duration { get; set; }
@@ -54,6 +56,7 @@ namespace HubeSoft.Backup
         public long Checked => Sources.Sum(s => s.Checked);
         public long Copied => Sources.Sum(s => s.Copied);
         public long Bytes => Sources.Sum(s => s.Bytes);
+        public long Retried => Sources.Sum(s => s.Retried);
         public int ErrorCount => Errors.Count;
         public bool Success => FatalError == null && !Canceled && !LimitReached && Errors.Count == 0;
 
@@ -66,7 +69,7 @@ namespace HubeSoft.Backup
     /// Erst werden die Dateien gezählt (für den Fortschritt), dann kopiert. Fehler einzelner Dateien
     /// werden gesammelt; abgebrochen wird erst, wenn mehr Fehler als die Fehlergrenze auftreten.
     /// </summary>
-    internal sealed class BackupEngine
+    public sealed class BackupEngine
     {
         public const string PartSuffix = ".hsbu-part";
 
@@ -78,6 +81,9 @@ namespace HubeSoft.Backup
 
         /// <summary>FAT/exFAT speichern Zeiten nur auf 2 s genau.</summary>
         private static readonly TimeSpan TimeTolerance = TimeSpan.FromSeconds(2);
+
+        /// <summary>Wartezeit vor einer Wiederholung nach einem Fehler (in Tests verkürzt).</summary>
+        internal static TimeSpan RetryDelay = TimeSpan.FromSeconds(1);
 
         private static readonly long ReportInterval = Stopwatch.Frequency / 8;   // höchstens 8 Meldungen je Sekunde
 
@@ -270,6 +276,11 @@ namespace HubeSoft.Backup
             return p.StartsWith(r, StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>
+        /// Kopiert eine Datei, falls nötig. Schlägt das fehl (z. B. Datei gesperrt, Netzwerk kurz weg),
+        /// wird bis zu <see cref="BackupJob.Retries"/>-mal nach kurzer Wartezeit erneut versucht;
+        /// erst danach zählt der Fehler. Eine verschwundene Quelldatei wird nicht wiederholt.
+        /// </summary>
         private void CopyIfNeeded(SourceResult sr, FileInfo src, string srcPath, string dstPath)
         {
             token.ThrowIfCancellationRequested();
@@ -277,24 +288,54 @@ namespace HubeSoft.Backup
             state.Checked++;
             state.CurrentFile = srcPath;
 
-            try
+            bool copied = false;
+            for (int attempt = 0; ; attempt++)
             {
-                bool archive = job.UseArchiveBit && (src.Attributes & FileAttributes.Archive) != 0;
-                if (NeedsCopy(src, dstPath) || archive)
+                try
                 {
-                    CopyFile(srcPath, dstPath, src);
-                    sr.Copied++;
-                    sr.Bytes += src.Length;
-                    state.Copied++;
+                    if (!copied)
+                    {
+                        if (attempt > 0) src.Refresh();
+                        bool archive = job.UseArchiveBit && (src.Attributes & FileAttributes.Archive) != 0;
+                        if (!NeedsCopy(src, dstPath) && !archive) break;
+                        CopyFile(srcPath, dstPath, src);
+                        copied = true;
+                        sr.Copied++;
+                        sr.Bytes += src.Length;
+                        state.Copied++;
+                        if (attempt > 0) sr.Retried++;
+                    }
                     if (job.UseArchiveBit)
                         File.SetAttributes(LongPath.Of(srcPath), File.GetAttributes(LongPath.Of(srcPath)) & ~FileAttributes.Archive);
+                    break;
+                }
+                catch (Exception ex) when (IsIoError(ex))
+                {
+                    DeletePart(dstPath);
+                    if (attempt < job.Retries && File.Exists(LongPath.Of(srcPath)))
+                    {
+                        Report(false);
+                        if (token.WaitHandle.WaitOne(RetryDelay)) token.ThrowIfCancellationRequested();
+                        continue;
+                    }
+                    AddError(sr, srcPath, attempt > 0 ? $"{ex.Message.Trim()} (nach {attempt + 1} Versuchen)" : ex.Message);
+                    break;
                 }
             }
-            catch (Exception ex) when (IsIoError(ex))
-            {
-                AddError(sr, srcPath, ex.Message);
-            }
             Report(false);
+        }
+
+        /// <summary>Entfernt eine halb geschriebene Hilfsdatei nach einem Fehler.</summary>
+        private static void DeletePart(string dstPath)
+        {
+            try
+            {
+                string part = LongPath.Of(dstPath + PartSuffix);
+                if (!File.Exists(part)) return;
+                ClearReadOnly(part);
+                File.Delete(part);
+            }
+            catch (Exception ex) when (IsIoError(ex)) { }
         }
 
         private bool NeedsCopy(FileInfo src, string dstPath)
@@ -372,7 +413,7 @@ namespace HubeSoft.Backup
     /// Lange Pfade (über 260 Zeichen) funktionieren unabhängig von der Windows-Einstellung
     /// „LongPathsEnabled“ nur mit dem Präfix \\?\ – es wird hier für alle Dateizugriffe gesetzt.
     /// </summary>
-    internal static class LongPath
+    public static class LongPath
     {
         public static string Of(string path)
         {

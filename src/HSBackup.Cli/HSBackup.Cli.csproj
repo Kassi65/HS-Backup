@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Befehlszeilenprogramm ohne Fenster; gemeinsame Angaben stehen in ..\Directory.Build.props -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>HS-Backup-cli</AssemblyName>
+    <ApplicationIcon>..\HSBackup\app.ico</ApplicationIcon>
+    <ApplicationManifest>..\HSBackup\app.manifest</ApplicationManifest>
+    <AssemblyTitle>HS-Backup – Befehlszeile</AssemblyTitle>
+    <Description>Sichert Dateien und Ordner per Befehlszeile.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HSBackup.Core\HSBackup.Core.csproj" />
+  </ItemGroup>
+
+</Project>

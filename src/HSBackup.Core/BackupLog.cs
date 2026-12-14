@@ -10,21 +10,23 @@ namespace HubeSoft.Backup
     /// Schreibt ein Protokoll je Lauf nach %LOCALAPPDATA%\HubeSoft\HS-Backup\Protokolle
     /// (Name: Auftrag_JJJJ-MM-TT_HH-mm-ss.log). Die neuesten <see cref="Keep"/> Protokolle bleiben erhalten.
     /// </summary>
-    internal static class BackupLog
+    public static class BackupLog
     {
         public const int Keep = 30;
 
         /// <summary>Schreibt das Protokoll und gibt seinen Pfad zurück (null, wenn es nicht geschrieben werden konnte).</summary>
-        public static string Write(string jobPath, BackupJob job, BackupResult r) => Write(AppInfo.LogFolder, jobPath, job, r);
+        /// <param name="unsavedName">Name für Läufe ohne Auftragsdatei (z. B. „Befehlszeile“).</param>
+        public static string Write(string jobPath, BackupJob job, BackupResult r, string unsavedName = null) =>
+            Write(AppInfo.LogFolder, jobPath, job, r, unsavedName);
 
-        internal static string Write(string folder, string jobPath, BackupJob job, BackupResult r)
+        internal static string Write(string folder, string jobPath, BackupJob job, BackupResult r, string unsavedName = null)
         {
             try
             {
                 Directory.CreateDirectory(folder);
-                string name = SafeName(Path.GetFileNameWithoutExtension(jobPath ?? "Auftrag"));
+                string name = SafeName(jobPath != null ? Path.GetFileNameWithoutExtension(jobPath) : unsavedName ?? "Auftrag");
                 string file = Path.Combine(folder, $"{name}_{r.Started:yyyy-MM-dd_HH-mm-ss}.log");
-                File.WriteAllText(file, Format(jobPath, job, r), new UTF8Encoding(true));
+                File.WriteAllText(file, Format(jobPath, job, r, unsavedName), new UTF8Encoding(true));
                 Cleanup(folder, name);
                 return file;
             }
@@ -34,7 +36,7 @@ namespace HubeSoft.Backup
             }
         }
 
-        public static string Format(string jobPath, BackupJob job, BackupResult r)
+        public static string Format(string jobPath, BackupJob job, BackupResult r, string unsavedName = null)
         {
             CultureInfo de = CultureInfo.GetCultureInfo("de-DE");
             var sb = new StringBuilder();
@@ -42,9 +44,10 @@ namespace HubeSoft.Backup
             sb.AppendLine(new string('=', 60));
             sb.AppendLine($"Gestartet:   {r.Started.ToString("dddd, dd.MM.yyyy HH:mm:ss", de)}");
             sb.AppendLine($"Dauer:       {FormatDuration(r.Duration)}");
-            sb.AppendLine($"Auftrag:     {jobPath ?? "(nicht gespeichert)"}");
+            sb.AppendLine($"Auftrag:     {jobPath ?? (unsavedName != null ? $"({unsavedName})" : "(nicht gespeichert)")}");
             sb.AppendLine($"Ziel:        {job.TargetRoot}");
             sb.AppendLine($"Kopieren:    {(job.Mode == CopyMode.Alle ? "alle Dateien" : "nur geänderte Dateien")}");
+            sb.AppendLine($"Wiederholen: {(job.Retries == 0 ? "nein" : job.Retries == 1 ? "1-mal je Datei nach einem Fehler" : $"bis zu {job.Retries}-mal je Datei nach einem Fehler")}");
             sb.AppendLine($"Ergebnis:    {Summary(r)}");
             sb.AppendLine();
 
@@ -61,7 +64,8 @@ namespace HubeSoft.Backup
             {
                 sb.AppendLine(s.Source.ToLine());
                 sb.AppendLine(s.Done || s.Checked > 0
-                    ? $"  {s.Checked.ToString("N0", de)} geprüft, {s.Copied.ToString("N0", de)} kopiert ({FormatBytes(s.Bytes)}), {s.Errors} Fehler"
+                    ? $"  {s.Checked.ToString("N0", de)} geprüft, {s.Copied.ToString("N0", de)} kopiert ({FormatBytes(s.Bytes)}), {s.Errors} Fehler" +
+                      (s.Retried > 0 ? $", {s.Retried.ToString("N0", de)} erst nach Wiederholung kopiert" : "")
                     : "  nicht bearbeitet");
             }
             sb.AppendLine();
@@ -86,7 +90,9 @@ namespace HubeSoft.Backup
             if (r.FatalError != null) return "nicht ausgeführt – " + r.FatalError;
             string state = r.Canceled ? "Abgebrochen" : r.LimitReached ? "Abgebrochen (Fehlergrenze überschritten)" : "Fertig";
             return $"{state}: {r.Copied.ToString("N0", de)} von {r.Checked.ToString("N0", de)} Dateien kopiert " +
-                   $"({FormatBytes(r.Bytes)}), {r.ErrorCount.ToString("N0", de)} Fehler, Dauer {FormatDuration(r.Duration)}.";
+                   $"({FormatBytes(r.Bytes)}), " +
+                   (r.Retried > 0 ? $"davon {r.Retried.ToString("N0", de)} nach Wiederholung, " : "") +
+                   $"{r.ErrorCount.ToString("N0", de)} Fehler, Dauer {FormatDuration(r.Duration)}.";
         }
 
         public static string FormatBytes(long bytes)

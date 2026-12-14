@@ -64,6 +64,7 @@ namespace HubeSoft.Backup.Tests
                 DriveFolders = true,
                 UseArchiveBit = true,
                 ErrorLimit = 42,
+                Retries = 7,
             };
             job.Sources.Add(new BackupSource(@"C:\Daten\", true));
             job.Sources.Add(new BackupSource(@"C:\boot.ini", false));
@@ -71,8 +72,22 @@ namespace HubeSoft.Backup.Tests
             BackupJob copy = BackupJob.Parse(job.Serialize());
             Assert.Equal(job.Serialize(), copy.Serialize());
             Assert.Equal(42, copy.ErrorLimit);
+            Assert.Equal(7, copy.Retries);
+            Assert.Contains("#Wiederholungen = 7\r\n", job.Serialize());
             Assert.Equal(@"C:\Daten", copy.Sources[0].Path);
             Assert.Contains("C:\\Daten\\*.*\r\n", job.Serialize());
+        }
+
+        [Theory]
+        [InlineData("#Ziel = E:\\\r\nC:\\a.txt", 1)]          // ältere Aufträge ohne Schlüssel: Standard 1
+        [InlineData("#Wiederholungen = 0", 0)]
+        [InlineData("#Wiederholungen = 100", 100)]
+        [InlineData("#Wiederholungen = 250", 100)]                // auf 0–100 begrenzt
+        [InlineData("#Wiederholungen = -3", 0)]
+        [InlineData("#Wiederholungen = viele", 1)]
+        public void Wiederholungen_werden_gelesen_und_begrenzt(string text, int expected)
+        {
+            Assert.Equal(expected, BackupJob.Parse(text).Retries);
         }
 
         [Fact]

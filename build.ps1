@@ -1,12 +1,12 @@
 ﻿#Requires -Version 5.1
 <#
-  Baut HS-Backup.exe (64 Bit) und erstellt die Weitergabe-Pakete:
-    dist\HS-Backup\             (exe, LICENSE.txt, ReadMe.txt)
+  Baut HS-Backup.exe und HS-Backup-cli.exe (64 Bit) und erstellt die Weitergabe-Pakete:
+    dist\HS-Backup\             (beide exe, HSBackup.Core.dll, LICENSE.txt, ReadMe.txt)
     dist\HS-Backup.zip          (portable Version)
     dist\HS-Backup_Setup.exe    (Installationsprogramm, benötigt Inno Setup 6)
   Die Dateinamen enthalten bewusst keine Versionsnummer; ein neuer Build ersetzt den alten.
-  Programmname (<AssemblyName>) und Version (<Version>) werden ausschließlich in
-  src\HSBackup\HSBackup.csproj gepflegt.
+  Programmname (<AssemblyName>) steht in src\HSBackup\HSBackup.csproj, die Version (<Version>)
+  ausschließlich in src\Directory.Build.props (gilt für Oberfläche, Befehlszeile und Core).
   Voraussetzung zum Bauen: .NET SDK (zum Ausführen der exe nicht nötig), Internet beim ersten Lauf.
   -OhneTests überspringt die automatischen Tests.
 #>
@@ -14,11 +14,15 @@ param([switch]$OhneTests)
 $ErrorActionPreference = 'Stop'
 $root    = $PSScriptRoot
 $projekt = Join-Path $root 'src\HSBackup\HSBackup.csproj'
+$cli     = Join-Path $root 'src\HSBackup.Cli\HSBackup.Cli.csproj'
+$props   = Join-Path $root 'src\Directory.Build.props'
 
-$gruppen = ([xml](Get-Content -LiteralPath $projekt -Raw -Encoding UTF8)).Project.PropertyGroup
-$version = $gruppen.Version      | Where-Object { $_ } | Select-Object -First 1
-$prog    = $gruppen.AssemblyName | Where-Object { $_ } | Select-Object -First 1
-if (-not $version -or -not $prog) { throw "<Version> oder <AssemblyName> fehlt in $projekt." }
+$version = ([xml](Get-Content -LiteralPath $props -Raw -Encoding UTF8)).Project.PropertyGroup.Version |
+           Where-Object { $_ } | Select-Object -First 1
+$prog    = ([xml](Get-Content -LiteralPath $projekt -Raw -Encoding UTF8)).Project.PropertyGroup.AssemblyName |
+           Where-Object { $_ } | Select-Object -First 1
+if (-not $version) { throw "<Version> fehlt in $props." }
+if (-not $prog)    { throw "<AssemblyName> fehlt in $projekt." }
 
 # ReadMe muss zur Version passen (Kopfzeile und Versionsliste)
 $readme = Get-Content -LiteralPath (Join-Path $root 'ReadMe.txt') -Raw -Encoding UTF8
@@ -38,12 +42,14 @@ $paket = Join-Path $dist $prog
 if (Test-Path -LiteralPath $paket) { Remove-Item -LiteralPath $paket -Recurse -Force }
 
 Write-Host "Baue $prog $version …"
-& dotnet build $projekt -c Release -o $paket --nologo -v minimal
-if ($LASTEXITCODE -ne 0) { throw "dotnet build fehlgeschlagen (Exitcode $LASTEXITCODE)." }
+foreach ($p in $projekt, $cli) {
+    & dotnet build $p -c Release -o $paket --nologo -v minimal
+    if ($LASTEXITCODE -ne 0) { throw "dotnet build fehlgeschlagen für $p (Exitcode $LASTEXITCODE)." }
+}
 
-# Nur weitergeben, was zum Ausführen nötig ist
+# Nur weitergeben, was zum Ausführen nötig ist (die .exe.config beider Programme bleibt)
 Get-ChildItem -LiteralPath $paket -File |
-    Where-Object { $_.Extension -in '.pdb', '.config' -and $_.Name -ne "$prog.exe.config" } |
+    Where-Object { $_.Extension -in '.pdb', '.config' -and $_.Name -notlike '*.exe.config' } |
     Remove-Item -Force
 
 $zip = "$paket.zip"

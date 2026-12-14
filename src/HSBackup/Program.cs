@@ -1,8 +1,6 @@
 using System;
 using System.IO;
 using System.Linq;
-using System.Security.Cryptography;
-using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
@@ -15,7 +13,8 @@ namespace HubeSoft.Backup
 
         public const string HelpText =
             "Aufruf:  HS-Backup.exe [Auftrag.bu] [/auto]\n\n" +
-            "ohne Parameter\tÖffnet den Standardauftrag (default.bu) zum Bearbeiten.\n" +
+            "ohne Parameter\tÖffnet den zuletzt verwendeten Auftrag zum Bearbeiten\n" +
+            "\t\t(beim ersten Start den Standardauftrag default.bu).\n" +
             "cfg\t\twie ohne Parameter (Kompatibilität mit HS-Backup 1.x).\n" +
             "Auftrag.bu\tÖffnet den Auftrag und startet das Backup sofort.\n" +
             "Auftrag.bu /auto\tStartet das Backup und schließt das Fenster danach\n" +
@@ -23,6 +22,8 @@ namespace HubeSoft.Backup
             "?, /?, help\tzeigt diese Hilfe.\n\n" +
             "Exitcodes: 0 = fehlerfrei, 1 = mit Fehlern, 2 = abgebrochen,\n" +
             "3 = Auftrag nicht gefunden oder ungültig, 4 = Auftrag läuft bereits.\n\n" +
+            "Ohne Fenster mit Ausgabe in der Konsole – auch ganz ohne .bu-Datei:\n" +
+            "HS-Backup-cli.exe /quelle C:\\Daten /ziel E:\\ (Hilfe: HS-Backup-cli.exe /?)\n\n" +
             "Protokolle: %LOCALAPPDATA%\\HubeSoft\\HS-Backup\\Protokolle";
 
         [STAThread]
@@ -41,10 +42,10 @@ namespace HubeSoft.Backup
                 return 0;
             }
 
-            // „cfg“ und „nosys“ stammen aus HS-Backup 1.x und öffnen einfach den Standardauftrag
+            // „cfg“ und „nosys“ stammen aus HS-Backup 1.x; ohne Auftrag wird der zuletzt verwendete geöffnet
             bool openOnly = first.Length == 0 || first.Equals("cfg", StringComparison.OrdinalIgnoreCase)
                             || first.Equals("nosys", StringComparison.OrdinalIgnoreCase);
-            string jobPath = openOnly ? AppInfo.DefaultJobPath : ResolveJob(first);
+            string jobPath = openOnly ? Settings.LoadLastJob() ?? AppInfo.DefaultJobPath : JobFiles.Resolve(first);
 
             if (jobPath == null)
             {
@@ -55,7 +56,7 @@ namespace HubeSoft.Backup
             }
 
             // Ein Auftrag darf nicht doppelt gleichzeitig laufen (z. B. Aufgabenplanung + Hand)
-            using (var mutex = new Mutex(false, MutexName(jobPath)))
+            using (var mutex = new Mutex(false, JobFiles.MutexName(jobPath)))
             {
                 bool owned;
                 try { owned = mutex.WaitOne(0); }
@@ -80,35 +81,5 @@ namespace HubeSoft.Backup
         private static bool IsSwitch(string arg, string name) =>
             arg != null && (arg.StartsWith("/") || arg.StartsWith("-")) &&
             arg.Substring(1).Equals(name, StringComparison.OrdinalIgnoreCase);
-
-        /// <summary>Auftrag suchen: wie angegeben, sonst im Datenordner, sonst neben der exe (wie in 1.x).</summary>
-        private static string ResolveJob(string arg)
-        {
-            string name = arg.Trim('"');
-            if (Path.GetExtension(name).Length == 0) name += ".bu";
-            try
-            {
-                if (File.Exists(name)) return Path.GetFullPath(name);
-                if (!Path.IsPathRooted(name))
-                {
-                    foreach (string dir in new[] { AppInfo.DataFolder, AppDomain.CurrentDomain.BaseDirectory })
-                    {
-                        string p = Path.Combine(dir, name);
-                        if (File.Exists(p)) return Path.GetFullPath(p);
-                    }
-                }
-            }
-            catch (Exception ex) when (ex is ArgumentException || ex is NotSupportedException || ex is IOException) { }
-            return null;
-        }
-
-        private static string MutexName(string jobPath)
-        {
-            using (var sha = SHA256.Create())
-            {
-                byte[] hash = sha.ComputeHash(Encoding.UTF8.GetBytes(Path.GetFullPath(jobPath).ToUpperInvariant()));
-                return @"Local\HubeSoft.HS-Backup." + BitConverter.ToString(hash, 0, 12).Replace("-", "");
-            }
-        }
     }
 }

@@ -36,7 +36,7 @@ Unter **Releases** gibt es:
 ## Bedienung
 
 1. Ordner oder Dateien ins Fenster ziehen (oder auf die Ablagefläche klicken).
-2. Zielordner wählen, optional einen Unterordner angeben – die Zeile *Beispiel* zeigt, wohin gesichert wird.
+2. Zielordner wählen, optional einen *Sicherungsordner im Ziel* angeben (z. B. `HSBackup` oder `PC-Büro`), in dem die Sicherung abgelegt wird – die Zeile *Beispiel* zeigt, wohin gesichert wird.
 3. **Backup starten** klicken.
 
 Der Auftrag wird beim Start gespeichert (Standard: `%APPDATA%\HubeSoft\HS-Backup\default.bu`). Protokolle liegen unter `%LOCALAPPDATA%\HubeSoft\HS-Backup\Protokolle`.

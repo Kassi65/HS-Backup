@@ -34,7 +34,7 @@ namespace HubeSoft.Backup
         }
 
         // „&“ markiert das Tastenkürzel (Alt + Buchstabe); jedes Kürzel nur einmal vergeben.
-        // Vergeben: D A H (Menü) · O T E (Quellen) · Z S U G L B I F (Ziel/Optionen) · P R C (Aktionsleiste)
+        // Vergeben: D A H (Menü) · O T E (Quellen) · Z S N G L B I F (Ziel/Optionen) · P R C (Aktionsleiste)
         private const string StartText = "Backup sta&rten";
         private const string CancelText = "Abbre&chen";
 
@@ -79,9 +79,9 @@ namespace HubeSoft.Backup
         private readonly Label lblTarget = new Label { Text = "&Zielordner:", AutoSize = true };
         private readonly TextBox txtTarget = new TextBox { BorderStyle = BorderStyle.FixedSingle };
         private readonly Button btnTarget = new Button { Text = "Durch&suchen …" };
-        private readonly Label lblSub = new Label { Text = "&Unterordner:", AutoSize = true };
+        private readonly Label lblSub = new Label { Text = "Sicheru&ngsordner im Ziel:", AutoSize = true };
         private readonly TextBox txtSub = new TextBox { BorderStyle = BorderStyle.FixedSingle };
-        private readonly Label lblSubHint = new Label { Text = "optional, z. B. HSBackup", AutoSize = true, UseMnemonic = false };
+        private readonly Label lblSubHint = new Label { Text = "Ordner im Ziel, in dem die Sicherung abgelegt wird (optional)", AutoSize = true, UseMnemonic = false };
         private readonly Label lblMode = new Label { Text = "Kopieren:", AutoSize = true };
         private readonly RadioButton rbChanged = new RadioButton { Text = "nur &geänderte und neue Dateien", AutoSize = true, Checked = true };
         private readonly RadioButton rbAll = new RadioButton { Text = "a&lle Dateien", AutoSize = true };
@@ -305,11 +305,11 @@ namespace HubeSoft.Backup
             btnTarget.Anchor = AnchorStyles.Left;
             btnTarget.Margin = Padding.Empty;
 
-            // Zeile 2: Unterordner
+            // Zeile 2: Sicherungsordner im Ziel (in der .bu-Datei: BackupPfadName)
             txtSub.Width = S(220);
             txtSub.Anchor = AnchorStyles.Left;
             txtSub.Margin = Padding.Empty;
-            txtSub.AccessibleName = "Unterordner im Ziel";
+            txtSub.AccessibleName = "Sicherungsordner im Ziel";
             txtSub.AccessibleDescription = lblSubHint.Text;
             lblSubHint.Anchor = AnchorStyles.Left;
             lblSubHint.Margin = new Padding(S(12), 0, 0, 0);

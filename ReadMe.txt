@@ -31,8 +31,10 @@ Bedienung
    bzw. "Dateien hinzufügen …" auswählen. Ordner werden immer samt
    Unterordnern gesichert.
 2. Zielordner wählen (z. B. E:\ oder \\Server\Freigabe) und optional einen
-   Unterordner angeben (z. B. HSBackup). Die Zeile "Beispiel" zeigt, wohin
-   eine Quelle gesichert wird.
+   "Sicherungsordner im Ziel" angeben (z. B. HSBackup oder PC-Büro): Die
+   Sicherung wird dann in diesem Ordner innerhalb des Zielordners abgelegt.
+   So können sich mehrere PCs oder Aufträge ein Ziel teilen. Die Zeile
+   "Beispiel" zeigt, wohin eine Quelle gesichert wird.
 3. "Backup starten" klicken.
 
 Der Auftrag (Quellen, Ziel, Optionen) wird beim Start des Backups automatisch

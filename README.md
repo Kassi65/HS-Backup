@@ -82,4 +82,6 @@ Name und Version werden nur in `src\HSBackup\HSBackup.csproj` gepflegt. Der Ordn
 
 ## Lizenz
 
-HS-Backup steht unter der [MIT-Lizenz](LICENSE.txt) – © 1999–2026 HubeSoft.
+HS-Backup steht unter der [MIT-Lizenz](LICENSE.txt) – © 1999–2026 [HubeSoft](https://hubesoft.de).
+
+Weitere Programme und Informationen: **[hubesoft.de](https://hubesoft.de)**

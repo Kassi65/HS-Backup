@@ -58,6 +58,7 @@ namespace HubeSoft.Backup
         private readonly ToolStripMenuItem mnuDark = new ToolStripMenuItem("D&unkel") { Tag = ThemeMode.Dunkel };
         private readonly ToolStripMenuItem mnuHelp = new ToolStripMenuItem("&Hilfe");
         private readonly ToolStripMenuItem mnuCmdLine = new ToolStripMenuItem("&Kommandozeile und Aufgabenplanung …");
+        private readonly ToolStripMenuItem mnuWebsite = new ToolStripMenuItem("HubeSoft im &Web (hubesoft.de)");
         private readonly ToolStripMenuItem mnuAbout = new ToolStripMenuItem("Ü&ber HS-Backup …");
 
         // Kopf und Layout
@@ -153,7 +154,7 @@ namespace HubeSoft.Backup
                 mnuShortcut, mnuLogFolder, new ToolStripSeparator(), mnuExit,
             });
             mnuTheme.DropDownItems.AddRange(new ToolStripItem[] { mnuSystem, mnuLight, mnuDark });
-            mnuHelp.DropDownItems.AddRange(new ToolStripItem[] { mnuCmdLine, mnuAbout });
+            mnuHelp.DropDownItems.AddRange(new ToolStripItem[] { mnuCmdLine, mnuWebsite, new ToolStripSeparator(), mnuAbout });
             menu.Items.AddRange(new ToolStripItem[] { mnuFile, mnuTheme, mnuHelp });
             menu.Font = Font;
             menu.Padding = new Padding(S(8), S(2), 0, S(2));
@@ -525,6 +526,7 @@ namespace HubeSoft.Backup
             }
             mnuCmdLine.Click += (s, e) =>
                 MessageBox.Show(this, Program.HelpText, "Kommandozeile und Aufgabenplanung", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            mnuWebsite.Click += (s, e) => OpenWebsite();
             mnuAbout.Click += (s, e) => ShowAbout();
 
             // Fenster-Designs (Bildlaufleisten) lassen sich erst setzen, wenn das jeweilige
@@ -1191,8 +1193,23 @@ namespace HubeSoft.Backup
                 $"{AppInfo.Name}  Version {AppInfo.Version} (64 Bit)\n" +
                 "Sichert Dateien und Ordner anhand von Backup-Aufträgen.\n\n" +
                 $"{AppInfo.Copyright}\n" +
-                "Lizenztext: siehe LICENSE.txt.";
-            MessageBox.Show(this, text, "Über " + AppInfo.Name, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                "Lizenztext: siehe LICENSE.txt.\n\n" +
+                $"Webseite: {AppInfo.Website}\n\n" +
+                "Webseite jetzt im Browser öffnen?";
+            if (MessageBox.Show(this, text, "Über " + AppInfo.Name, MessageBoxButtons.YesNo, MessageBoxIcon.Information,
+                    MessageBoxDefaultButton.Button2) == DialogResult.Yes)
+                OpenWebsite();
+        }
+
+        /// <summary>Öffnet hubesoft.de im Standardbrowser.</summary>
+        private void OpenWebsite()
+        {
+            try { Process.Start(AppInfo.Website); }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, $"Der Browser kann nicht geöffnet werden:\n{ex.Message}\n\nAdresse: {AppInfo.Website}",
+                    AppInfo.Name, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
     }
 }

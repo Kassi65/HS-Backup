@@ -1,6 +1,6 @@
 ﻿HS-Backup 2.0.0
 ===============
-HubeSoft – MIT-Lizenz
+HubeSoft – MIT-Lizenz – https://hubesoft.de
 
 Sichert Ordner (samt Unterordnern) und einzelne Dateien in einen Zielordner –
 z. B. auf eine externe Festplatte, einen USB-Stick oder ein Netzlaufwerk. Die
@@ -115,6 +115,9 @@ Aufträge aus HS-Backup 1.x (*.bu) können unverändert geöffnet werden.
 Lizenz
 ------
 HS-Backup: MIT-Lizenz, Copyright (c) 1999-2026 HubeSoft (siehe LICENSE.txt).
+
+Webseite: https://hubesoft.de
+Quelltext und Downloads: https://github.com/Kassi65/HS-Backup
 
 Versionen
 ---------

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Überblick
 
-HS-Backup (Hersteller: HubeSoft, MIT-Lizenz) sichert Ordner und Dateien anhand von Backup-Aufträgen (`*.bu`) in einen Zielordner. Version 2.x ist eine Neuentwicklung in C# der früheren VB6-Version 1.x. Aufbau, Design und Auslieferung folgen bewusst dem Schwesterprojekt HS-HEIC2JPG (`D:\Claude\HEIC2JPG`). Git-Repository (für ein öffentliches GitHub-Konto; Commits mit der GitHub-noreply-Adresse, nicht der privaten E-Mail).
+HS-Backup (Hersteller: HubeSoft, https://hubesoft.de – steht als `AppInfo.Website` im Code, als `AppPublisherURL` im Installer sowie in ReadMe/README; MIT-Lizenz) sichert Ordner und Dateien anhand von Backup-Aufträgen (`*.bu`) in einen Zielordner. Version 2.x ist eine Neuentwicklung in C# der früheren VB6-Version 1.x. Aufbau, Design und Auslieferung folgen bewusst dem Schwesterprojekt HS-HEIC2JPG (`D:\Claude\HEIC2JPG`). Git-Repository (für ein öffentliches GitHub-Konto; Commits mit der GitHub-noreply-Adresse, nicht der privaten E-Mail).
 
 - `src\HSBackup\` – C#-WinForms-App für **.NET Framework 4.8**, `PlatformTarget x64` (echtes 64-Bit-Programm, keine Laufzeit-Installation), SDK-Projektformat, `LangVersion latest`.
   - `BackupJob.cs` – Modell, Parser und Schreiber der `.bu`-Datei sowie `MapToTarget` (Zielpfad = Ziel\Unterordner\[Disk_X\]Pfad ohne Laufwerk; UNC → `UNC_server\freigabe\…`).

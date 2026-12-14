@@ -10,6 +10,9 @@ namespace HubeSoft.Backup
     {
         public const string Name = "HS-Backup";
 
+        /// <summary>Webseite des Herstellers (auch im Installer als AppPublisherURL eingetragen).</summary>
+        public const string Website = "https://hubesoft.de";
+
         public static string Version => Application.ProductVersion;   // InformationalVersion, z. B. "2.0.0"
 
         public static string Copyright =>

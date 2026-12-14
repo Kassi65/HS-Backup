@@ -27,6 +27,8 @@
     <Authors>HubeSoft</Authors>
     <Copyright>Copyright © 1999–2026 HubeSoft – MIT-Lizenz</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://hubesoft.de</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/Kassi65/HS-Backup</RepositoryUrl>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 

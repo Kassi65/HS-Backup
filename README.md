@@ -24,7 +24,7 @@ Einfaches Backup für Windows: Ordner (samt Unterordnern) und einzelne Dateien w
 
 Voraussetzung: Windows 10 oder 11 (64 Bit). Das benötigte .NET Framework 4.8 ist in Windows enthalten.
 
-Unter **Releases** gibt es:
+Unter [**Releases**](https://github.com/Kassi65/HS-Backup/releases/latest) gibt es:
 
 | Datei | Beschreibung |
 |---|---|

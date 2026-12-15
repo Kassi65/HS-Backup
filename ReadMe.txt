@@ -1,4 +1,4 @@
-﻿HS-Backup 2.3.1
+﻿HS-Backup 2.3.2
 ===============
 HubeSoft – MIT-Lizenz – https://hubesoft.de
 
@@ -183,6 +183,7 @@ Quelltext und Downloads: https://github.com/Kassi65/HS-Backup
 
 Versionen
 ---------
+2.3.2  Absturz beim Entfernen markierter Quellen aus der Liste behoben.
 2.3.1  Das Datum der Ordner wird am Ende der Sicherung deutlich schneller
        übernommen: nur noch, wo es abweicht, für mehrere Ordner gleichzeitig
        und mit einem Zugriff je Ordner. Die Statuszeile zeigt dabei

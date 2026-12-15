@@ -374,6 +374,74 @@ namespace HubeSoft.Backup.Tests
 
         [Theory]
         [InlineData(1)]
+        [InlineData(8)]
+        public void Datum_vieler_Ordner_wird_parallel_uebernommen_und_gemeldet(int parallel)
+        {
+            var zeiten = new Dictionary<string, (DateTime C, DateTime M)>();
+            for (int d = 0; d < 6; d++)
+                for (int u = 0; u < 5; u++)
+                {
+                    string rel = $@"Ordner{d}\Unter{u}";
+                    Write(rel + @"\a.txt", "A");
+                    zeiten[rel] = (new DateTime(2000 + d, 1 + u, 1, 0, 0, 0, DateTimeKind.Utc), new DateTime(2010 + d, 1 + u, 1, 0, 0, 0, DateTimeKind.Utc));
+                }
+            for (int d = 0; d < 6; d++)
+                zeiten[$"Ordner{d}"] = (new DateTime(1990 + d, 1, 1, 0, 0, 0, DateTimeKind.Utc), new DateTime(1995 + d, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+            foreach (var z in zeiten)
+            {
+                Directory.SetCreationTimeUtc(Path.Combine(src, z.Key), z.Value.C);
+                Directory.SetLastWriteTimeUtc(Path.Combine(src, z.Key), z.Value.M);
+            }
+            BackupJob job = Job();
+            job.Parallel = parallel;
+
+            int gemeldet = 0, ordner = 0;
+            BackupResult r = BackupEngine.Run(job, new SyncProgress(p =>
+            {
+                if (p.Phase != BackupPhase.Ordnerzeit) return;
+                gemeldet++;
+                ordner = p.FoldersTotal;
+            }), CancellationToken.None);
+            Assert.True(r.Success);
+            Assert.True(gemeldet > 0);
+            Assert.True(ordner >= zeiten.Count);
+            foreach (var z in zeiten)
+            {
+                string d = Mapped(job, z.Key);
+                Assert.Equal(z.Value, (Directory.GetCreationTimeUtc(d), Directory.GetLastWriteTimeUtc(d)));
+            }
+
+            // Zweiter Lauf ohne Kopien: ein abweichendes Datum im Ziel wird trotzdem korrigiert
+            string ziel = Mapped(job, @"Ordner2\Unter3");
+            Directory.SetCreationTimeUtc(ziel, new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+            Directory.SetLastWriteTimeUtc(ziel, new DateTime(2021, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+            BackupResult r2 = Run(job);
+            Assert.Equal(0, r2.Copied);
+            Assert.Equal(zeiten[@"Ordner2\Unter3"], (Directory.GetCreationTimeUtc(ziel), Directory.GetLastWriteTimeUtc(ziel)));
+        }
+
+        [Fact]
+        public void Abbruch_ueberspringt_das_Datum_der_Ordner()
+        {
+            Write(@"Ordner\a.txt", "A");
+            var m = new DateTime(2003, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+            Directory.SetLastWriteTimeUtc(Path.Combine(src, "Ordner"), m);
+            BackupJob job = Job();
+            using (var cts = new CancellationTokenSource())
+            {
+                bool ordnerzeit = false;
+                BackupResult r = BackupEngine.Run(job, new SyncProgress(p =>
+                {
+                    if (p.Phase == BackupPhase.Kopieren && p.Checked > 0) cts.Cancel();
+                    if (p.Phase == BackupPhase.Ordnerzeit) ordnerzeit = true;
+                }), cts.Token);
+                Assert.True(r.Canceled);
+                Assert.False(ordnerzeit);
+            }
+        }
+
+        [Theory]
+        [InlineData(1)]
         [InlineData(4)]
         [InlineData(16)]
         public void Paralleles_Kopieren_ergibt_dasselbe_Ergebnis(int parallel)

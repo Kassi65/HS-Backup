@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 
 namespace HubeSoft.Backup
 {
-    public enum BackupPhase { Zaehlen, Kopieren, Fertig }
+    public enum BackupPhase { Zaehlen, Kopieren, Ordnerzeit, Fertig }
 
     /// <summary>Zwischenstand für die Oberfläche (wird gedrosselt gemeldet).</summary>
     public sealed class BackupProgress
@@ -24,6 +24,9 @@ namespace HubeSoft.Backup
         public long Checked { get; set; }
         public long Copied { get; set; }
         public int Errors { get; set; }
+        /// <summary>Phase Ordnerzeit: erledigte und alle Ordner, deren Datum übernommen wird.</summary>
+        public int FoldersDone { get; set; }
+        public int FoldersTotal { get; set; }
     }
 
     public sealed class BackupError
@@ -236,6 +239,7 @@ namespace HubeSoft.Backup
             {
                 pool.Dispose();
                 ApplyFolderTimes(folders);
+                lock (sync) state.Phase = BackupPhase.Kopieren;
             }
             stop.ThrowIfCancellationRequested();
         }
@@ -388,27 +392,60 @@ namespace HubeSoft.Backup
 
         /// <summary>
         /// Übernimmt Erstell- und Änderungszeit der Quellordner für ihre Zielordner (Option
-        /// „Datum der Ordner übernehmen“). Laufwerks- und Freigabewurzeln bleiben unberührt; Fehler
-        /// sind kein Backup-Fehler. Manche Ziele (z. B. NAS mit Samba) speichern keine Erstellzeit und
-        /// zeigen stattdessen die Änderungszeit an – deshalb wird die Änderungszeit zuletzt gesetzt.
+        /// „Datum der Ordner übernehmen“). Auf Geschwindigkeit ausgelegt, weil jeder Zugriff auf einem
+        /// Netzlaufwerk eine eigene Anfrage ist: Die Ordner werden parallel bearbeitet (wie die Dateien),
+        /// geschrieben wird nur, wenn ein Datum abweicht, und dann beide Zeiten mit einem einzigen Zugriff.
+        /// Manche Ziele (z. B. NAS mit Samba) speichern keine Erstellzeit und melden stattdessen die
+        /// Änderungszeit – stimmt diese, gilt der Ordner als erledigt (sonst würde er bei jedem Lauf neu
+        /// geschrieben). Laufwerks- und Freigabewurzeln bleiben unberührt; Fehler sind kein Backup-Fehler.
+        /// Bei Abbruch durch den Benutzer wird nicht weitergemacht.
         /// </summary>
         private void ApplyFolderTimes(List<string> folders)
         {
-            if (!job.KeepFolderTimes) return;
-            for (int i = folders.Count - 1; i >= 0; i--)
+            if (!job.KeepFolderTimes || folders.Count == 0 || token.IsCancellationRequested) return;
+            int done = 0;
+            lock (sync)
             {
-                string srcDir = folders[i];
-                try
-                {
-                    if (string.Equals(Path.GetPathRoot(srcDir)?.TrimEnd('\\'), srcDir.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)) continue;
-                    var src = new DirectoryInfo(LongPath.Of(srcDir));
-                    var dst = new DirectoryInfo(LongPath.Of(job.MapToTarget(srcDir)));
-                    if (!src.Exists || !dst.Exists) continue;
-                    if (dst.CreationTimeUtc != src.CreationTimeUtc) dst.CreationTimeUtc = src.CreationTimeUtc;
-                    if (dst.LastWriteTimeUtc != src.LastWriteTimeUtc) dst.LastWriteTimeUtc = src.LastWriteTimeUtc;
-                }
-                catch (Exception ex) when (IsIoError(ex)) { }
+                state.Phase = BackupPhase.Ordnerzeit;
+                state.FoldersDone = 0;
+                state.FoldersTotal = folders.Count;
             }
+            Report(true);
+            var options = new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, job.Parallel) };
+            try
+            {
+                Parallel.ForEach(folders.Distinct(StringComparer.OrdinalIgnoreCase), options, (srcDir, loop) =>
+                {
+                    if (token.IsCancellationRequested) { loop.Stop(); return; }
+                    SetFolderTimes(srcDir);
+                    int n = Interlocked.Increment(ref done);
+                    lock (sync)
+                    {
+                        state.FoldersDone = n;
+                        state.CurrentFile = srcDir;
+                    }
+                    Report(false);
+                });
+            }
+            catch (AggregateException) { }   // unerwartete Fehler einzelner Ordner: Datum ist kein Backup-Fehler
+        }
+
+        /// <summary>Überträgt das Datum eines Ordners, falls nötig (true, wenn geschrieben wurde).</summary>
+        internal bool SetFolderTimes(string srcDir)
+        {
+            try
+            {
+                if (string.Equals(Path.GetPathRoot(srcDir)?.TrimEnd('\\'), srcDir.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)) return false;
+                var src = new DirectoryInfo(LongPath.Of(srcDir));
+                var dst = new DirectoryInfo(LongPath.Of(job.MapToTarget(srcDir)));
+                if (!src.Exists || !dst.Exists) return false;
+                DateTime created = src.CreationTimeUtc, written = src.LastWriteTimeUtc;
+                bool writtenOk = dst.LastWriteTimeUtc == written;
+                bool createdOk = dst.CreationTimeUtc == created || dst.CreationTimeUtc == written;  // Samba: keine Erstellzeit
+                if (writtenOk && createdOk) return false;
+                return NativeMethods.SetFolderTimes(dst.FullName, created.ToFileTimeUtc(), written.ToFileTimeUtc());
+            }
+            catch (Exception ex) when (IsIoError(ex)) { return false; }
         }
 
         /// <summary>
@@ -630,6 +667,8 @@ namespace HubeSoft.Backup
                     Checked = state.Checked,
                     Copied = state.Copied,
                     Errors = state.Errors,
+                    FoldersDone = state.FoldersDone,
+                    FoldersTotal = state.FoldersTotal,
                 });
             }
         }
@@ -754,6 +793,30 @@ namespace HubeSoft.Backup
 
             [DllImport("kernel32.dll", SetLastError = true, EntryPoint = "SetFileTime")]
             private static extern bool SetLastWriteTime(IntPtr file, IntPtr creationTime, IntPtr lastAccessTime, ref long lastWriteTime);
+
+            private const uint FileWriteAttributes = 0x100;                          // FILE_WRITE_ATTRIBUTES
+            private const uint FileShareAll = 0x7;                                   // READ | WRITE | DELETE
+            private const uint OpenExisting = 3;
+            private const uint FileFlagBackupSemantics = 0x02000000;                 // nötig für Ordner
+
+            /// <summary>Setzt Erstell- und Änderungszeit eines Ordners mit einem einzigen Öffnen.</summary>
+            public static bool SetFolderTimes(string path, long creationTime, long lastWriteTime)
+            {
+                using (Microsoft.Win32.SafeHandles.SafeFileHandle h = CreateFile(path, FileWriteAttributes, FileShareAll,
+                    IntPtr.Zero, OpenExisting, FileFlagBackupSemantics, IntPtr.Zero))
+                {
+                    if (h.IsInvalid) return false;
+                    return SetFileTimes(h, ref creationTime, IntPtr.Zero, ref lastWriteTime);
+                }
+            }
+
+            [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true, EntryPoint = "CreateFileW")]
+            private static extern Microsoft.Win32.SafeHandles.SafeFileHandle CreateFile(string fileName, uint access,
+                uint share, IntPtr security, uint creationDisposition, uint flags, IntPtr template);
+
+            [DllImport("kernel32.dll", SetLastError = true, EntryPoint = "SetFileTime")]
+            private static extern bool SetFileTimes(Microsoft.Win32.SafeHandles.SafeFileHandle file, ref long creationTime,
+                IntPtr lastAccessTime, ref long lastWriteTime);
 
             [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
             public static extern bool MoveFileEx(string existingFileName, string newFileName, int flags);

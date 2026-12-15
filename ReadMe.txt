@@ -1,4 +1,4 @@
-﻿HS-Backup 2.3.0
+﻿HS-Backup 2.3.1
 ===============
 HubeSoft – MIT-Lizenz – https://hubesoft.de
 
@@ -183,6 +183,12 @@ Quelltext und Downloads: https://github.com/Kassi65/HS-Backup
 
 Versionen
 ---------
+2.3.1  Das Datum der Ordner wird am Ende der Sicherung deutlich schneller
+       übernommen: nur noch, wo es abweicht, für mehrere Ordner gleichzeitig
+       und mit einem Zugriff je Ordner. Die Statuszeile zeigt dabei
+       "Datum der Ordner wird übernommen ...". Auf Netzlaufwerken ohne
+       Erstellzeit (z. B. FRITZ!Box-NAS) wird es nicht mehr bei jedem Lauf
+       neu geschrieben.
 2.3.0  Deutlich schnellere Sicherung: mehrere Dateien werden gleichzeitig
        kopiert (neue Option "Gleichzeitige Kopien", 1 bis 32, Standard 4;
        Befehlszeile /parallel), jeder Ordner wird nur einmal gelesen und

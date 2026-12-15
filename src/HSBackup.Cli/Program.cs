@@ -176,6 +176,8 @@ namespace HubeSoft.Backup.Cli
                 if (!enabled || p.Phase == BackupPhase.Fertig) return;
                 string text = p.Phase == BackupPhase.Zaehlen
                     ? $"Zähle Dateien ... {N(p.Total)}"
+                    : p.Phase == BackupPhase.Ordnerzeit
+                    ? $"Datum der Ordner wird übernommen ... {N(p.FoldersDone)} von {N(p.FoldersTotal)}"
                     : $"{N(p.Checked)} von {N(p.Total)} geprüft, {N(p.Copied)} kopiert, {N(p.Errors)} Fehler";
                 Write(text);
             }

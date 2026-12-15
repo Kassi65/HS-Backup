@@ -1145,6 +1145,12 @@ namespace HubeSoft.Backup
                     lblStatus.Text = $"Dateien werden gezählt … {p.Total.ToString("N0", De)}";
                     return;
                 }
+                if (p.Phase == BackupPhase.Ordnerzeit)
+                {
+                    lblStatus.Text = $"Datum der Ordner wird übernommen … {p.FoldersDone.ToString("N0", De)} von {p.FoldersTotal.ToString("N0", De)} Ordnern";
+                    lblFile.Text = p.CurrentFile;
+                    return;
+                }
                 if (p.Phase != BackupPhase.Kopieren) return;
                 if (p.SourceIndex != currentSource && p.SourceIndex < list.Items.Count)
                 {

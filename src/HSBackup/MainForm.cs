@@ -1044,7 +1044,13 @@ namespace HubeSoft.Backup
         {
             if (Running || list.SelectedItems.Count == 0) return;
             int n = list.SelectedItems.Count;
-            foreach (ListViewItem item in list.SelectedItems.Cast<ListViewItem>().ToList()) list.Items.Remove(item);
+            // gesammelt entfernen: erst danach neu zeichnen
+            list.BeginUpdate();
+            try
+            {
+                foreach (ListViewItem item in list.SelectedItems.Cast<ListViewItem>().ToList()) list.Items.Remove(item);
+            }
+            finally { list.EndUpdate(); }
             MarkDirty();
             UpdateExample();
             UpdateUi();

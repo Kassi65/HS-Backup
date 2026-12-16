@@ -160,4 +160,6 @@ The version is maintained only in `src\Directory.Build.props` (for `HS-Backup.ex
 
 HS-Backup is released under the [MIT License](LICENSE.txt) – © 1999–2026 [HubeSoft](https://hubesoft.de).
 
+Program page: [hubesoft.de/projekte/hs-backup](https://hubesoft.de/projekte/hs-backup/)
+
 More programs and information: **[hubesoft.de](https://hubesoft.de)**

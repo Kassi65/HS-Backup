@@ -160,4 +160,6 @@ La versión se mantiene solo en `src\Directory.Build.props`. La carpeta `legacy\
 
 HS-Backup se publica bajo la [MIT License](LICENSE.txt) – © 1999–2026 [HubeSoft](https://hubesoft.de).
 
+Página del programa: [hubesoft.de/projekte/hs-backup](https://hubesoft.de/projekte/hs-backup/)
+
 Más programas e información: **[hubesoft.de](https://hubesoft.de)**

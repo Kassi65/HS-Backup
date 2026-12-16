@@ -160,4 +160,6 @@ La version n’est tenue à jour que dans `src\Directory.Build.props`. Le dossie
 
 HS-Backup est publié sous la [MIT License](LICENSE.txt) – © 1999–2026 [HubeSoft](https://hubesoft.de).
 
+Page du programme : [hubesoft.de/projekte/hs-backup](https://hubesoft.de/projekte/hs-backup/)
+
 Autres programmes et informations : **[hubesoft.de](https://hubesoft.de)**

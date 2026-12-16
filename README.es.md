@@ -125,23 +125,23 @@ Ctrl+C cancela de forma limpia (código de salida `2`); los códigos de salida y
 
 ### Formato del archivo de trabajo
 
-Las claves del archivo de trabajo son nombres fijos (en alemán), iguales en todos los idiomas:
+Las claves del archivo de trabajo están en inglés y son iguales en todos los idiomas:
 
 ```text
-#Ziel = E:\                carpeta de destino
-#BackupPfadName = \HSBackup\   subcarpeta en el destino
-#Option = 1                0 = todos los archivos, 1 = solo modificados
-#LW-Bezeichner = 0         1 = carpetas Disk_C, etc. en el destino
-#ArchivBit = 0             1 = evaluar y restablecer el bit de archivo
-#Fehlergrenze = 1000       límite de errores
-#Wiederholungen = 1        reintentos por archivo tras un error (0–100)
+#Target = E:\              carpeta de destino
+#Folder = \HSBackup\       subcarpeta en el destino
+#ChangedOnly = 1           0 = todos los archivos, 1 = solo modificados
+#DriveFolders = 0          1 = carpetas Disk_C, etc. en el destino
+#ArchiveBit = 0            1 = evaluar y restablecer el bit de archivo
+#ErrorLimit = 1000         límite de errores
+#Retries = 1               reintentos por archivo tras un error (0–100)
 #Parallel = 4              archivos copiados a la vez (1–32)
-#OrdnerErstellzeit = 1     1 = conservar las fechas de las carpetas del origen
+#FolderTime = 1            1 = conservar las fechas de las carpetas del origen
 C:\Users\Name\Documents\*.*
 C:\Users\Name\Desktop\Importante.txt
 ```
 
-Las descripciones de la derecha son solo aclaraciones y no van en el archivo. Los trabajos de HS-Backup 1.x se pueden abrir sin cambios.
+Las explicaciones de la derecha no forman parte del archivo. Los trabajos con las claves alemanas de versiones anteriores (también de HS-Backup 1.x) se abren sin cambios; al guardar se escriben las claves en inglés, que las versiones anteriores a la 2.5 no entienden.
 
 Más indicaciones en [ReadMe.es.txt](ReadMe.es.txt), que también se incluye con el programa.
 

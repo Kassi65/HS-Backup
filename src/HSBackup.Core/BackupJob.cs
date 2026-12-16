@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Text;
 
 namespace HubeSoft.Backup
@@ -57,19 +56,20 @@ namespace HubeSoft.Backup
     /// <summary>
     /// Ein Backup-Auftrag (.bu-Datei). Aufbau:
     /// <code>
-    /// #Ziel = D:\Sicherung
-    /// #BackupPfadName = \HSBackup\
-    /// #Option = 1            (0 = alle Dateien, 1 = nur geänderte)
-    /// #LW-Bezeichner = 1     (Unterordner Disk_C usw. im Ziel)
-    /// #ArchivBit = 0         (Archivbit auswerten und zurücksetzen)
-    /// #Fehlergrenze = 1000   (neu in 2.0)
-    /// #Wiederholungen = 1    (erneute Versuche je Datei nach einem Fehler, 0–100; neu in 2.1)
+    /// #Target = D:\Sicherung
+    /// #Folder = \HSBackup\
+    /// #ChangedOnly = 1       (0 = alle Dateien, 1 = nur geänderte)
+    /// #DriveFolders = 1      (Unterordner Disk_C usw. im Ziel)
+    /// #ArchiveBit = 0        (Archivbit auswerten und zurücksetzen)
+    /// #ErrorLimit = 1000     (neu in 2.0)
+    /// #Retries = 1           (erneute Versuche je Datei nach einem Fehler, 0–100; neu in 2.1)
     /// #Parallel = 4          (gleichzeitig kopierte Dateien, 1–32; neu in 2.3)
-    /// #OrdnerErstellzeit = 1 (Erstell- und Änderungszeit der Ordner aus der Quelle übernehmen; neu in 2.2)
+    /// #FolderTime = 1        (Erstell- und Änderungszeit der Ordner aus der Quelle übernehmen; neu in 2.2)
     /// C:\Daten\*.*           (Ordner samt Unterordnern)
     /// C:\Pfad\datei.txt      (einzelne Datei)
     /// </code>
-    /// Gelesen wird auch das ältere Format ohne „#“ (z. B. „Ziel = d:“).
+    /// Die Schlüssel sind seit 2.5 englisch. Die deutschen Namen früherer Versionen (Ziel, Option, …)
+    /// werden weiter gelesen, ebenso das ältere Format ohne „#“ (z. B. „Ziel = d:“).
     /// </summary>
     public sealed class BackupJob
     {
@@ -77,15 +77,27 @@ namespace HubeSoft.Backup
         public const int DefaultRetries = 1, MaxRetries = 100;
         public const int DefaultParallel = 4, MaxParallel = 32;
 
-        private static readonly string[] HeaderKeys =
-            { "Ziel", "BackupPfadName", "Option", "LW-Bezeichner", "ArchivBit", "Fehlergrenze", "Wiederholungen", "OrdnerErstellzeit", "Parallel" };
+        /// <summary>Alle gelesenen Schlüsselnamen (englisch und deutsch) → Name im Programm.</summary>
+        private static readonly Dictionary<string, string> HeaderKeys =
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                { "Target", "Target" }, { "Ziel", "Target" },
+                { "Folder", "Folder" }, { "BackupPfadName", "Folder" },
+                { "ChangedOnly", "ChangedOnly" }, { "Option", "ChangedOnly" },
+                { "DriveFolders", "DriveFolders" }, { "LW-Bezeichner", "DriveFolders" },
+                { "ArchiveBit", "ArchiveBit" }, { "ArchivBit", "ArchiveBit" },
+                { "ErrorLimit", "ErrorLimit" }, { "Fehlergrenze", "ErrorLimit" },
+                { "Retries", "Retries" }, { "Wiederholungen", "Retries" },
+                { "Parallel", "Parallel" },
+                { "FolderTime", "FolderTime" }, { "OrdnerErstellzeit", "FolderTime" },
+            };
 
         public string Target { get; set; } = "";
         public string SubFolder { get; set; } = "";
         public CopyMode Mode { get; set; } = CopyMode.NurGeaenderte;
         public bool DriveFolders { get; set; }
         public bool UseArchiveBit { get; set; }
-        /// <summary>Ordner im Ziel erhalten Erstell- und Änderungszeit des Quellordners (Standard: ein; Schlüssel „OrdnerErstellzeit“ aus 2.2.0 beibehalten).</summary>
+        /// <summary>Ordner im Ziel erhalten Erstell- und Änderungszeit des Quellordners (Standard: ein; Schlüssel „FolderTime“).</summary>
         public bool KeepFolderTimes { get; set; } = true;
         public int ErrorLimit { get; set; } = DefaultErrorLimit;
 
@@ -159,8 +171,7 @@ namespace HubeSoft.Backup
             int eq = body.IndexOf('=');
             if (eq <= 0) return false;
             string k = body.Substring(0, eq).Trim();
-            key = HeaderKeys.FirstOrDefault(h => string.Equals(h, k, StringComparison.OrdinalIgnoreCase));
-            if (key == null) return false;
+            if (!HeaderKeys.TryGetValue(k, out key)) return false;
             value = body.Substring(eq + 1).Trim();
             return true;
         }
@@ -169,31 +180,32 @@ namespace HubeSoft.Backup
         {
             switch (key)
             {
-                case "Ziel":
+                case "Target":
                     Target = value;
                     break;
-                case "BackupPfadName":
+                case "Folder":
                     SubFolder = value.Trim('\\', '/', ' ');
                     break;
-                case "Option":
-                    Mode = value == "0" ? CopyMode.Alle : CopyMode.NurGeaenderte;
+                case "ChangedOnly":
+                    Mode = value == "0" || value.Equals("false", StringComparison.OrdinalIgnoreCase)
+                        ? CopyMode.Alle : CopyMode.NurGeaenderte;
                     break;
-                case "LW-Bezeichner":
+                case "DriveFolders":
                     DriveFolders = ParseBool(value);
                     break;
-                case "ArchivBit":
+                case "ArchiveBit":
                     UseArchiveBit = ParseBool(value);
                     break;
-                case "Fehlergrenze":
+                case "ErrorLimit":
                     if (int.TryParse(value, out int limit) && limit > 0) ErrorLimit = limit;
                     break;
-                case "OrdnerErstellzeit":
+                case "FolderTime":
                     KeepFolderTimes = ParseBool(value);
                     break;
                 case "Parallel":
                     if (int.TryParse(value, out int par)) Parallel = par;
                     break;
-                case "Wiederholungen":
+                case "Retries":
                     if (int.TryParse(value, out int retry)) Retries = retry;
                     break;
             }
@@ -211,15 +223,15 @@ namespace HubeSoft.Backup
         public string Serialize()
         {
             var sb = new StringBuilder();
-            sb.Append("#Ziel = ").Append(Target.Trim()).Append("\r\n");
-            sb.Append("#BackupPfadName = ").Append(SubFolder.Length > 0 ? "\\" + SubFolder + "\\" : "").Append("\r\n");
-            sb.Append("#Option = ").Append((int)Mode).Append("\r\n");
-            sb.Append("#LW-Bezeichner = ").Append(DriveFolders ? 1 : 0).Append("\r\n");
-            sb.Append("#ArchivBit = ").Append(UseArchiveBit ? 1 : 0).Append("\r\n");
-            sb.Append("#Fehlergrenze = ").Append(ErrorLimit).Append("\r\n");
-            sb.Append("#Wiederholungen = ").Append(Retries).Append("\r\n");
+            sb.Append("#Target = ").Append(Target.Trim()).Append("\r\n");
+            sb.Append("#Folder = ").Append(SubFolder.Length > 0 ? "\\" + SubFolder + "\\" : "").Append("\r\n");
+            sb.Append("#ChangedOnly = ").Append((int)Mode).Append("\r\n");
+            sb.Append("#DriveFolders = ").Append(DriveFolders ? 1 : 0).Append("\r\n");
+            sb.Append("#ArchiveBit = ").Append(UseArchiveBit ? 1 : 0).Append("\r\n");
+            sb.Append("#ErrorLimit = ").Append(ErrorLimit).Append("\r\n");
+            sb.Append("#Retries = ").Append(Retries).Append("\r\n");
             sb.Append("#Parallel = ").Append(Parallel).Append("\r\n");
-            sb.Append("#OrdnerErstellzeit = ").Append(KeepFolderTimes ? 1 : 0).Append("\r\n");
+            sb.Append("#FolderTime = ").Append(KeepFolderTimes ? 1 : 0).Append("\r\n");
             foreach (BackupSource s in Sources) sb.Append(s.ToLine()).Append("\r\n");
             return sb.ToString();
         }

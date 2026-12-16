@@ -125,23 +125,23 @@ Ctrl+C annule proprement (code de sortie `2`) ; les codes de sortie et les journ
 
 ### Format du fichier de tâche
 
-Les clés du fichier de tâche sont des noms fixes (en allemand), identiques dans toutes les langues :
+Les clés du fichier de tâche sont en anglais et identiques dans toutes les langues :
 
 ```text
-#Ziel = E:\                dossier cible
-#BackupPfadName = \HSBackup\   sous-dossier dans la cible
-#Option = 1                0 = tous les fichiers, 1 = uniquement les modifiés
-#LW-Bezeichner = 0         1 = dossiers Disk_C, etc. dans la cible
-#ArchivBit = 0             1 = évaluer et réinitialiser le bit d’archive
-#Fehlergrenze = 1000       limite d’erreurs
-#Wiederholungen = 1        nouvelles tentatives par fichier après une erreur (0–100)
+#Target = E:\              dossier cible
+#Folder = \HSBackup\       sous-dossier dans la cible
+#ChangedOnly = 1           0 = tous les fichiers, 1 = uniquement les modifiés
+#DriveFolders = 0          1 = dossiers Disk_C, etc. dans la cible
+#ArchiveBit = 0            1 = évaluer et réinitialiser le bit d’archive
+#ErrorLimit = 1000         limite d’erreurs
+#Retries = 1               nouvelles tentatives par fichier après une erreur (0–100)
 #Parallel = 4              fichiers copiés en même temps (1–32)
-#OrdnerErstellzeit = 1     1 = conserver les dates des dossiers de la source
+#FolderTime = 1            1 = conserver les dates des dossiers de la source
 C:\Users\Name\Documents\*.*
 C:\Users\Name\Desktop\Important.txt
 ```
 
-Les descriptions à droite ne sont que des explications et ne figurent pas dans le fichier. Les tâches de HS-Backup 1.x peuvent être ouvertes telles quelles.
+Les explications à droite ne font pas partie du fichier. Les tâches avec les clés allemandes des versions précédentes (y compris HS-Backup 1.x) s’ouvrent sans modification ; à l’enregistrement, les clés anglaises sont écrites, et les versions antérieures à 2.5 ne les comprennent pas.
 
 D’autres informations se trouvent dans [ReadMe.fr.txt](ReadMe.fr.txt), également livré avec le programme.
 

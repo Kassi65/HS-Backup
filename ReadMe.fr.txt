@@ -1,4 +1,4 @@
-﻿HS-Backup 2.4.0
+﻿HS-Backup 2.5.0
 ===============
 HubeSoft – MIT License – https://hubesoft.de
 
@@ -196,6 +196,9 @@ Code source et téléchargements : https://github.com/Kassi65/HS-Backup
 
 Versions
 --------
+2.5.0  Les fichiers de tâche (.bu) utilisent désormais des clés anglaises
+       (Target, Retries ...). Les tâches à clés allemandes s'ouvrent toujours ;
+       les versions antérieures à 2.5 ne lisent pas les nouvelles clés.
 2.4.0  En plus de l’allemand, désormais en anglais, espagnol et français :
        fenêtre, installation, aide, journaux et ligne de commande. La langue
        suit Windows et peut être changée dans le menu « Langue ». La ligne de

@@ -300,7 +300,7 @@ namespace HubeSoft.Backup
             btnTarget.Anchor = AnchorStyles.Left;
             btnTarget.Margin = Padding.Empty;
 
-            // Zeile 2: Sicherungsordner im Ziel (in der .bu-Datei: BackupPfadName)
+            // Zeile 2: Sicherungsordner im Ziel (in der .bu-Datei: Folder)
             txtSub.Width = S(220);
             txtSub.Anchor = AnchorStyles.Left;
             txtSub.Margin = Padding.Empty;

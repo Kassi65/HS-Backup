@@ -1,4 +1,4 @@
-﻿HS-Backup 2.4.0
+﻿HS-Backup 2.5.0
 ===============
 HubeSoft – MIT-Lizenz – https://hubesoft.de
 
@@ -192,6 +192,9 @@ Quelltext und Downloads: https://github.com/Kassi65/HS-Backup
 
 Versionen
 ---------
+2.5.0  Auftragsdateien (.bu) haben jetzt englische Schlüssel (Target, Retries
+       ...). Aufträge mit den deutschen Schlüsseln lassen sich weiter öffnen;
+       Versionen vor 2.5 können die neuen Schlüssel nicht lesen.
 2.4.0  Zusätzlich zu Deutsch auch Englisch, Spanisch und Französisch: Fenster,
        Installation, Hilfe, Protokolle und Befehlszeile. Die Sprache folgt
        Windows und lässt sich im Menü "Sprache" umstellen. Die Befehlszeile

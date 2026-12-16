@@ -73,7 +73,7 @@ namespace HubeSoft.Backup.Tests
             Assert.Equal(job.Serialize(), copy.Serialize());
             Assert.Equal(42, copy.ErrorLimit);
             Assert.Equal(7, copy.Retries);
-            Assert.Contains("#Wiederholungen = 7\r\n", job.Serialize());
+            Assert.Contains("#Retries = 7\r\n", job.Serialize());
             Assert.Equal(@"C:\Daten", copy.Sources[0].Path);
             Assert.Contains("C:\\Daten\\*.*\r\n", job.Serialize());
         }
@@ -99,7 +99,7 @@ namespace HubeSoft.Backup.Tests
             BackupJob job = BackupJob.Parse(text);
             Assert.Equal(expected, job.KeepFolderTimes);
             Assert.Equal(expected, BackupJob.Parse(job.Serialize()).KeepFolderTimes);
-            Assert.Contains($"#OrdnerErstellzeit = {(expected ? 1 : 0)}\r\n", job.Serialize());
+            Assert.Contains($"#FolderTime = {(expected ? 1 : 0)}\r\n", job.Serialize());
         }
 
         [Theory]
@@ -113,6 +113,31 @@ namespace HubeSoft.Backup.Tests
             BackupJob job = BackupJob.Parse(text);
             Assert.Equal(expected, job.Parallel);
             Assert.Equal(expected, BackupJob.Parse(job.Serialize()).Parallel);
+        }
+
+        [Fact]
+        public void Deutsche_und_englische_Schluessel_ergeben_denselben_Auftrag()
+        {
+            BackupJob german = BackupJob.Parse("#Ziel = E:\\\r\n#BackupPfadName = \\PC1\\\r\n#Option = 0\r\n#LW-Bezeichner = 1\r\n" +
+                "#ArchivBit = 1\r\n#Fehlergrenze = 7\r\n#Wiederholungen = 3\r\n#Parallel = 8\r\n#OrdnerErstellzeit = 0\r\nC:\\a.txt\r\n");
+            BackupJob english = BackupJob.Parse("#Target = E:\\\r\n#Folder = \\PC1\\\r\n#ChangedOnly = 0\r\n#DriveFolders = 1\r\n" +
+                "#ArchiveBit = 1\r\n#ErrorLimit = 7\r\n#Retries = 3\r\n#Parallel = 8\r\n#FolderTime = 0\r\nC:\\a.txt\r\n");
+
+            Assert.Equal(english.Serialize(), german.Serialize());
+            Assert.Equal(CopyMode.Alle, german.Mode);
+            Assert.Equal("PC1", german.SubFolder);
+            Assert.True(german.DriveFolders && german.UseArchiveBit);
+            Assert.False(german.KeepFolderTimes);
+        }
+
+        [Fact]
+        public void Geschrieben_wird_nur_englisch()
+        {
+            string text = BackupJob.Parse("#Ziel = E:\\\r\nC:\\a.txt\r\n").Serialize();
+            string[] keys = text.Split('\n').Where(l => l.StartsWith("#"))
+                .Select(l => l.Substring(1, l.IndexOf('=') - 1).Trim()).ToArray();
+            Assert.Equal(new[] { "Target", "Folder", "ChangedOnly", "DriveFolders", "ArchiveBit",
+                "ErrorLimit", "Retries", "Parallel", "FolderTime" }, keys);
         }
 
         [Fact]

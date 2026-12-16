@@ -125,21 +125,23 @@ Strg+C bricht sauber ab (Exitcode `2`); die Exitcodes und Protokolle sind diesel
 
 ### Format der Auftragsdatei
 
+Die Schlüssel der Auftragsdatei sind englisch und in allen Sprachen gleich:
+
 ```text
-#Ziel = E:\
-#BackupPfadName = \HSBackup\
-#Option = 1            0 = alle Dateien, 1 = nur geänderte
-#LW-Bezeichner = 0     1 = Ordner Disk_C usw. im Ziel
-#ArchivBit = 0         1 = Archivbit auswerten und zurücksetzen
-#Fehlergrenze = 1000
-#Wiederholungen = 1    erneute Versuche je Datei nach einem Fehler (0–100)
-#Parallel = 4          gleichzeitig kopierte Dateien (1–32)
-#OrdnerErstellzeit = 1 1 = Datum der Ordner (erstellt, geändert) aus der Quelle übernehmen
+#Target = E:\
+#Folder = \HSBackup\
+#ChangedOnly = 1           0 = alle Dateien, 1 = nur geänderte
+#DriveFolders = 0          1 = Ordner Disk_C usw. im Ziel
+#ArchiveBit = 0            1 = Archivbit auswerten und zurücksetzen
+#ErrorLimit = 1000
+#Retries = 1               erneute Versuche je Datei nach einem Fehler (0–100)
+#Parallel = 4              gleichzeitig kopierte Dateien (1–32)
+#FolderTime = 1            1 = Datum der Ordner (erstellt, geändert) aus der Quelle übernehmen
 C:\Users\Name\Documents\*.*
 C:\Users\Name\Desktop\Wichtig.txt
 ```
 
-Aufträge aus HS-Backup 1.x können unverändert geöffnet werden.
+Die Erklärungen rechts gehören nicht in die Datei. Aufträge mit den deutschen Schlüsseln früherer Versionen (auch aus HS-Backup 1.x) lassen sich unverändert öffnen; beim Speichern entstehen die englischen Schlüssel, die Versionen vor 2.5 nicht verstehen.
 
 Weitere Hinweise stehen in der [ReadMe.de.txt](ReadMe.de.txt), die auch dem Programm beiliegt.
 

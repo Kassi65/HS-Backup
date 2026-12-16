@@ -125,23 +125,23 @@ Ctrl+C cancels cleanly (exit code `2`); exit codes and logs are the same as for 
 
 ### Job file format
 
-The keys in the job file are fixed (German) names and are the same in every language:
+The keys in the job file are English and the same in every language:
 
 ```text
-#Ziel = E:\                target folder
-#BackupPfadName = \HSBackup\   backup folder in the target
-#Option = 1                0 = all files, 1 = only changed ones
-#LW-Bezeichner = 0         1 = folders Disk_C etc. in the target
-#ArchivBit = 0             1 = use and reset the archive bit
-#Fehlergrenze = 1000       error limit
-#Wiederholungen = 1        retries per file after an error (0–100)
+#Target = E:\              target folder
+#Folder = \HSBackup\       backup folder in the target
+#ChangedOnly = 1           0 = all files, 1 = only changed ones
+#DriveFolders = 0          1 = folders Disk_C etc. in the target
+#ArchiveBit = 0            1 = use and reset the archive bit
+#ErrorLimit = 1000         error limit
+#Retries = 1               retries per file after an error (0–100)
 #Parallel = 4              files copied at the same time (1–32)
-#OrdnerErstellzeit = 1     1 = keep folder dates (created, modified) from the source
+#FolderTime = 1            1 = keep folder dates (created, modified) from the source
 C:\Users\Name\Documents\*.*
 C:\Users\Name\Desktop\Important.txt
 ```
 
-The descriptions on the right are explanations only and do not belong in the file. Jobs from HS-Backup 1.x can be opened unchanged.
+The descriptions on the right are explanations only and do not belong in the file. Jobs with the German keys of earlier versions (including HS-Backup 1.x) can be opened unchanged; saving writes the English keys, which versions before 2.5 do not understand.
 
 Further notes are in [ReadMe.txt](ReadMe.txt), which is also included with the program.
 

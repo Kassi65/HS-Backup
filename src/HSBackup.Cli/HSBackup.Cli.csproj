@@ -6,8 +6,8 @@
     <AssemblyName>HS-Backup-cli</AssemblyName>
     <ApplicationIcon>..\HSBackup\app.ico</ApplicationIcon>
     <ApplicationManifest>..\HSBackup\app.manifest</ApplicationManifest>
-    <AssemblyTitle>HS-Backup – Befehlszeile</AssemblyTitle>
-    <Description>Sichert Dateien und Ordner per Befehlszeile.</Description>
+    <AssemblyTitle>HS-Backup – command line</AssemblyTitle>
+    <Description>Backs up files and folders from the command line.</Description>
   </PropertyGroup>
 
   <ItemGroup>

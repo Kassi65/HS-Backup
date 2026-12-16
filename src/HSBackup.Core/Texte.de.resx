@@ -1,0 +1,272 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="App_Beschreibung" xml:space="preserve"><value>Dateien und Ordner sichern</value></data>
+  <data name="Menuezeile" xml:space="preserve"><value>Menüzeile</value></data>
+  <data name="Menu_Datei" xml:space="preserve"><value>&amp;Datei</value></data>
+  <data name="Menu_Darstellung" xml:space="preserve"><value>D&amp;arstellung</value></data>
+  <data name="Menu_Hilfe" xml:space="preserve"><value>&amp;Hilfe</value></data>
+  <data name="Menu_Neu" xml:space="preserve"><value>&amp;Neu</value></data>
+  <data name="Menu_Oeffnen" xml:space="preserve"><value>Ö&amp;ffnen …</value></data>
+  <data name="Menu_Speichern" xml:space="preserve"><value>&amp;Speichern</value></data>
+  <data name="Menu_SpeichernUnter" xml:space="preserve"><value>Speichern &amp;unter …</value></data>
+  <data name="Menu_Verknuepfung" xml:space="preserve"><value>&amp;Verknüpfung auf dem Desktop erstellen …</value></data>
+  <data name="Menu_Protokollordner" xml:space="preserve"><value>&amp;Protokollordner öffnen</value></data>
+  <data name="Menu_Beenden" xml:space="preserve"><value>&amp;Beenden</value></data>
+  <data name="Menu_Befehlszeile" xml:space="preserve"><value>&amp;Kommandozeile und Aufgabenplanung …</value></data>
+  <data name="Menu_Webseite" xml:space="preserve"><value>HubeSoft im &amp;Web (hubesoft.de)</value></data>
+  <data name="Menu_Ueber" xml:space="preserve"><value>Ü&amp;ber {0} …</value></data>
+  <data name="Karte_Quellen" xml:space="preserve"><value>Quellen</value></data>
+  <data name="Knopf_Ordner" xml:space="preserve"><value>&amp;Ordner hinzufügen …</value></data>
+  <data name="Knopf_Dateien" xml:space="preserve"><value>Datei&amp;en hinzufügen …</value></data>
+  <data name="Knopf_Entfernen" xml:space="preserve"><value>&amp;Markierte entfernen</value></data>
+  <data name="Spalte_Pfad" xml:space="preserve"><value>Pfad</value></data>
+  <data name="Spalte_Art" xml:space="preserve"><value>Art</value></data>
+  <data name="Spalte_Ergebnis" xml:space="preserve"><value>Ergebnis</value></data>
+  <data name="Liste_Info" xml:space="preserve"><value>Zu sichernde Ordner und Dateien mit dem Ergebnis des letzten Laufs. Entf entfernt markierte Einträge.</value></data>
+  <data name="Ablage_Haupt" xml:space="preserve"><value>Ordner oder Dateien zum Sichern hierher ziehen</value></data>
+  <data name="Ablage_Unter" xml:space="preserve"><value>oder hier klicken, um einen Ordner auszuwählen</value></data>
+  <data name="Ablage_Name" xml:space="preserve"><value>Ordner hinzufügen – oder Ordner und Dateien hierher ziehen</value></data>
+  <data name="Art_Ordner" xml:space="preserve"><value>Ordner mit Unterordnern</value></data>
+  <data name="Art_Datei" xml:space="preserve"><value>einzelne Datei</value></data>
+  <data name="Ein_Eintrag" xml:space="preserve"><value>1 Eintrag</value></data>
+  <data name="Anzahl_Eintraege" xml:space="preserve"><value>{0} Einträge</value></data>
+  <data name="Feld_Ziel" xml:space="preserve"><value>&amp;Zielordner:</value></data>
+  <data name="Knopf_Durchsuchen" xml:space="preserve"><value>Durch&amp;suchen …</value></data>
+  <data name="Name_ZielWaehlen" xml:space="preserve"><value>Zielordner auswählen</value></data>
+  <data name="Name_Ziel" xml:space="preserve"><value>Zielordner</value></data>
+  <data name="Info_Ziel" xml:space="preserve"><value>Laufwerk oder Ordner, in den gesichert wird, z. B. E:\ oder \\Server\Freigabe</value></data>
+  <data name="Feld_Unterordner" xml:space="preserve"><value>Sicheru&amp;ngsordner im Ziel:</value></data>
+  <data name="Name_Unterordner" xml:space="preserve"><value>Sicherungsordner im Ziel</value></data>
+  <data name="Hinweis_Unterordner" xml:space="preserve"><value>Ordner im Ziel, in dem die Sicherung abgelegt wird (optional)</value></data>
+  <data name="Feld_Kopieren" xml:space="preserve"><value>Kopieren:</value></data>
+  <data name="Wahl_Geaenderte" xml:space="preserve"><value>nur &amp;geänderte und neue Dateien</value></data>
+  <data name="Wahl_Alle" xml:space="preserve"><value>a&amp;lle Dateien</value></data>
+  <data name="Feld_Optionen" xml:space="preserve"><value>Optionen:</value></data>
+  <data name="Option_Laufwerk" xml:space="preserve"><value>Laufwerks&amp;buchstaben als Ordner (Disk_C)</value></data>
+  <data name="Option_Archivbit" xml:space="preserve"><value>Arch&amp;ivbit auswerten und danach zurücksetzen</value></data>
+  <data name="Option_Ordnerzeit" xml:space="preserve"><value>Datum der Ordner (erstellt, geändert) a&amp;us der Quelle übernehmen</value></data>
+  <data name="Info_Laufwerk" xml:space="preserve"><value>Legt im Ziel je Laufwerk einen Ordner an, z. B. Disk_C</value></data>
+  <data name="Info_Archivbit" xml:space="preserve"><value>Kopiert zusätzlich Dateien mit gesetztem Archivbit und setzt es danach zurück</value></data>
+  <data name="Info_Ordnerzeit" xml:space="preserve"><value>Ordner im Ziel erhalten dieselbe Erstell- und Änderungszeit wie in der Quelle, statt der Zeit der Sicherung</value></data>
+  <data name="Feld_Fehlergrenze" xml:space="preserve"><value>&amp;Fehlergrenze:</value></data>
+  <data name="Name_Fehlergrenze" xml:space="preserve"><value>Fehlergrenze</value></data>
+  <data name="Name_FehlergrenzePfeile" xml:space="preserve"><value>Fehlergrenze erhöhen oder verringern</value></data>
+  <data name="Hinweis_Fehlergrenze" xml:space="preserve"><value>Fehler – danach wird das Backup abgebrochen</value></data>
+  <data name="Feld_Wiederholungen" xml:space="preserve"><value>&amp;Wiederholungen bei Fehlern:</value></data>
+  <data name="Name_Wiederholungen" xml:space="preserve"><value>Wiederholungen bei Fehlern</value></data>
+  <data name="Name_WiederholungenPfeile" xml:space="preserve"><value>Wiederholungen erhöhen oder verringern</value></data>
+  <data name="Hinweis_Wiederholungen" xml:space="preserve"><value>So oft wird eine Datei nach einem Fehler erneut versucht (0 bis 100)</value></data>
+  <data name="Feld_Parallel" xml:space="preserve"><value>Gleichzeitige &amp;Kopien:</value></data>
+  <data name="Name_Parallel" xml:space="preserve"><value>Gleichzeitige Kopien</value></data>
+  <data name="Name_ParallelPfeile" xml:space="preserve"><value>Gleichzeitige Kopien erhöhen oder verringern</value></data>
+  <data name="Hinweis_Parallel" xml:space="preserve"><value>Dateien gleichzeitig (1 für klassische Festplatten, mehr für SSD und Netzlaufwerke)</value></data>
+  <data name="Beispiel" xml:space="preserve"><value>Beispiel: {0}  →  {1}</value></data>
+  <data name="Beispiel_Quelle" xml:space="preserve"><value>C:\Daten</value></data>
+  <data name="Beispiel_Ungueltig" xml:space="preserve"><value>Der Zielordner enthält ungültige Zeichen.</value></data>
+  <data name="Name_AktuelleDatei" xml:space="preserve"><value>Aktuelle Datei</value></data>
+  <data name="Name_Fortschritt" xml:space="preserve"><value>Fortschritt des Backups</value></data>
+  <data name="Knopf_Protokoll" xml:space="preserve"><value>Pro&amp;tokoll anzeigen</value></data>
+  <data name="Knopf_Starten" xml:space="preserve"><value>Backup sta&amp;rten</value></data>
+  <data name="Knopf_Abbrechen" xml:space="preserve"><value>Abbre&amp;chen</value></data>
+  <data name="Name_Starten" xml:space="preserve"><value>Backup starten</value></data>
+  <data name="Name_Abbrechen" xml:space="preserve"><value>Backup abbrechen</value></data>
+  <data name="Auftrag_Neu" xml:space="preserve"><value>Neuer Auftrag</value></data>
+  <data name="Auftrag_Geaendert" xml:space="preserve"><value>{0} (geändert)</value></data>
+  <data name="Kopf_Untertitel" xml:space="preserve"><value>Dateien und Ordner sichern  ·  Auftrag: {0}</value></data>
+  <data name="Kopf_Name" xml:space="preserve"><value>{0} – Dateien und Ordner sichern. Auftrag: {1}</value></data>
+  <data name="Status_Bereit" xml:space="preserve"><value>Bereit.</value></data>
+  <data name="Status_BereitLeer" xml:space="preserve"><value>Bereit – bitte Ordner oder Dateien hinzufügen.</value></data>
+  <data name="Status_KeineNeuen" xml:space="preserve"><value>Keine neuen Quellen – bereits in der Liste.</value></data>
+  <data name="Status_EineHinzu" xml:space="preserve"><value>1 Quelle hinzugefügt.</value></data>
+  <data name="Status_Hinzu" xml:space="preserve"><value>{0} Quellen hinzugefügt.</value></data>
+  <data name="Status_EineEntfernt" xml:space="preserve"><value>1 Quelle entfernt.</value></data>
+  <data name="Status_Entfernt" xml:space="preserve"><value>{0} Quellen entfernt.</value></data>
+  <data name="Status_Abbruch" xml:space="preserve"><value>Wird abgebrochen …</value></data>
+  <data name="Status_Zaehlt" xml:space="preserve"><value>Backup läuft – Dateien werden gezählt …</value></data>
+  <data name="Status_Wartet" xml:space="preserve"><value>wartet</value></data>
+  <data name="Status_Gesichert" xml:space="preserve"><value>wird gesichert …</value></data>
+  <data name="Fortschritt_Zaehlen" xml:space="preserve"><value>Dateien werden gezählt … {0}</value></data>
+  <data name="Fortschritt_Ordnerzeit" xml:space="preserve"><value>Datum der Ordner wird übernommen … {0} von {1} Ordnern</value></data>
+  <data name="Fortschritt_Kopieren" xml:space="preserve"><value>{0} von {1} Dateien geprüft · {2} kopiert · {3} Fehler</value></data>
+  <data name="Zeile_Kopiert" xml:space="preserve"><value>{0} von {1} kopiert</value></data>
+  <data name="Zeile_Fehler" xml:space="preserve"><value>, {0} Fehler</value></data>
+  <data name="Zeile_Abgebrochen" xml:space="preserve"><value> – abgebrochen</value></data>
+  <data name="Zeile_NichtAusgefuehrt" xml:space="preserve"><value>nicht ausgeführt</value></data>
+  <data name="Zeile_NichtBearbeitet" xml:space="preserve"><value>nicht bearbeitet</value></data>
+  <data name="Protokoll_Gespeichert" xml:space="preserve"><value>Das Protokoll wurde gespeichert – „Protokoll anzeigen“ öffnet es.</value></data>
+  <data name="Protokoll_Fehlt" xml:space="preserve"><value>Das Protokoll konnte nicht geschrieben werden.</value></data>
+  <data name="Details_Protokoll" xml:space="preserve"><value>{0} Details im Protokoll.</value></data>
+  <data name="Kontrast_Hinweis" xml:space="preserve"><value>Das Windows-Kontrastdesign ist aktiv und hat Vorrang.</value></data>
+  <data name="Auftrag_Filter" xml:space="preserve"><value>Backup-Aufträge (*.bu)|*.bu|Alle Dateien (*.*)|*.*</value></data>
+  <data name="Auftrag_FilterSpeichern" xml:space="preserve"><value>Backup-Aufträge (*.bu)|*.bu</value></data>
+  <data name="Alle_Dateien" xml:space="preserve"><value>Alle Dateien (*.*)|*.*</value></data>
+  <data name="Dialog_Oeffnen" xml:space="preserve"><value>Backup-Auftrag öffnen</value></data>
+  <data name="Dialog_Speichern" xml:space="preserve"><value>Backup-Auftrag speichern</value></data>
+  <data name="Datei_Vorschlag" xml:space="preserve"><value>Auftrag.bu</value></data>
+  <data name="Dialog_Ziel" xml:space="preserve"><value>Zielordner für das Backup wählen</value></data>
+  <data name="Dialog_Quellordner" xml:space="preserve"><value>Ordner zum Sichern wählen (samt Unterordnern)</value></data>
+  <data name="Dialog_Quelldateien" xml:space="preserve"><value>Einzelne Dateien zum Sichern wählen</value></data>
+  <data name="Auftrag_NichtLesen" xml:space="preserve"><value>Der Auftrag „{0}“ kann nicht gelesen werden:
+{1}</value></data>
+  <data name="Auftrag_NichtSpeichern" xml:space="preserve"><value>Der Auftrag kann nicht gespeichert werden:
+{0}</value></data>
+  <data name="Frage_Aenderungen" xml:space="preserve"><value>Die Änderungen am Auftrag „{0}“ speichern?</value></data>
+  <data name="Frage_Quelle" xml:space="preserve"><value>Bitte mindestens einen Ordner oder eine Datei als Quelle hinzufügen.</value></data>
+  <data name="Frage_Ziel" xml:space="preserve"><value>Bitte einen Zielordner angeben.</value></data>
+  <data name="Verknuepfung_Info" xml:space="preserve"><value>Backup-Auftrag {0} ausführen</value></data>
+  <data name="Verknuepfung_Erstellt" xml:space="preserve"><value>Verknüpfung „{0}“ auf dem Desktop erstellt.</value></data>
+  <data name="Verknuepfung_Fehler" xml:space="preserve"><value>Die Verknüpfung kann nicht erstellt werden:
+{0}</value></data>
+  <data name="Ueber_Text" xml:space="preserve"><value>{0}  Version {1} (64 Bit)
+Sichert Dateien und Ordner anhand von Backup-Aufträgen.
+
+{2}
+Lizenztext: siehe LICENSE.txt.
+
+Webseite: {3}
+
+Webseite jetzt im Browser öffnen?</value></data>
+  <data name="Ueber_Titel" xml:space="preserve"><value>Über {0}</value></data>
+  <data name="Fehler_Browser" xml:space="preserve"><value>Der Browser kann nicht geöffnet werden:
+{0}
+
+Adresse: {1}</value></data>
+  <data name="Hilfe_Titel" xml:space="preserve"><value>{0} – Hilfe</value></data>
+  <data name="Befehlszeile_Titel" xml:space="preserve"><value>Kommandozeile und Aufgabenplanung</value></data>
+  <data name="Auftrag_NichtGefunden" xml:space="preserve"><value>Der Auftrag „{0}“ wurde nicht gefunden.</value></data>
+  <data name="Auftrag_SchonOffen" xml:space="preserve"><value>Der Auftrag „{0}“ ist bereits in einem anderen Fenster geöffnet.</value></data>
+  <data name="Hilfe_Text" xml:space="preserve"><value>Aufruf:  HS-Backup.exe [Auftrag.bu] [/auto]
+
+ohne Parameter	Öffnet den zuletzt verwendeten Auftrag zum Bearbeiten
+		(beim ersten Start den Standardauftrag default.bu).
+cfg		wie ohne Parameter (Kompatibilität mit HS-Backup 1.x).
+Auftrag.bu	Öffnet den Auftrag und startet das Backup sofort.
+Auftrag.bu /auto	Startet das Backup und schließt das Fenster danach
+		ohne Rückfrage – geeignet für die Windows-Aufgabenplanung.
+/lang:de|en|es|fr	Sprache für diesen Start.
+?, /?, help	zeigt diese Hilfe.
+
+Exitcodes: 0 = fehlerfrei, 1 = mit Fehlern, 2 = abgebrochen,
+3 = Auftrag nicht gefunden oder ungültig, 4 = Auftrag läuft bereits.
+
+Ohne Fenster mit Ausgabe in der Konsole – auch ganz ohne .bu-Datei:
+HS-Backup-cli.exe /source C:\Daten /target E:\ (Hilfe: HS-Backup-cli.exe /?)
+
+Protokolle: %LOCALAPPDATA%\HubeSoft\HS-Backup\Protokolle</value></data>
+  <data name="Err_KeinZiel" xml:space="preserve"><value>Es ist kein Zielordner angegeben.</value></data>
+  <data name="Err_KeineQuellen" xml:space="preserve"><value>Der Auftrag enthält keine Quellen.</value></data>
+  <data name="Err_ZielFehlt" xml:space="preserve"><value>Das Ziel „{0}“ ist nicht erreichbar (Laufwerk nicht vorhanden oder Netzwerk getrennt).</value></data>
+  <data name="Err_ZielAnlegen" xml:space="preserve"><value>Der Zielordner „{0}“ kann nicht angelegt werden: {1}</value></data>
+  <data name="Err_Pfad" xml:space="preserve"><value>Ungültiger Pfad: {0}</value></data>
+  <data name="Err_DateiFehlt" xml:space="preserve"><value>Datei nicht gefunden.</value></data>
+  <data name="Err_OrdnerFehlt" xml:space="preserve"><value>Ordner nicht gefunden.</value></data>
+  <data name="Err_Ordner" xml:space="preserve"><value>Zielordner kann nicht angelegt werden: {0}</value></data>
+  <data name="Err_Versuche" xml:space="preserve"><value>{0} (nach {1} Versuchen)</value></data>
+  <data name="Log_Titel" xml:space="preserve"><value>{0} {1} – Protokoll des Backup-Laufs</value></data>
+  <data name="Log_Gestartet" xml:space="preserve"><value>Gestartet</value></data>
+  <data name="Log_Dauer" xml:space="preserve"><value>Dauer</value></data>
+  <data name="Log_Auftrag" xml:space="preserve"><value>Auftrag</value></data>
+  <data name="Log_NichtGespeichert" xml:space="preserve"><value>(nicht gespeichert)</value></data>
+  <data name="Log_Ziel" xml:space="preserve"><value>Ziel</value></data>
+  <data name="Log_Kopieren" xml:space="preserve"><value>Kopieren</value></data>
+  <data name="Log_Alle" xml:space="preserve"><value>alle Dateien</value></data>
+  <data name="Log_Geaenderte" xml:space="preserve"><value>nur geänderte Dateien</value></data>
+  <data name="Log_Ordnerzeit" xml:space="preserve"><value>Ordnerzeit</value></data>
+  <data name="Log_OrdnerzeitJa" xml:space="preserve"><value>Datum (erstellt, geändert) aus der Quelle übernommen</value></data>
+  <data name="Log_OrdnerzeitNein" xml:space="preserve"><value>nicht übernommen</value></data>
+  <data name="Log_Wiederholen" xml:space="preserve"><value>Wiederholen</value></data>
+  <data name="Log_WiederholenNein" xml:space="preserve"><value>nein</value></data>
+  <data name="Log_WiederholenEinmal" xml:space="preserve"><value>1-mal je Datei nach einem Fehler</value></data>
+  <data name="Log_WiederholenBis" xml:space="preserve"><value>bis zu {0}-mal je Datei nach einem Fehler</value></data>
+  <data name="Log_Ergebnis" xml:space="preserve"><value>Ergebnis</value></data>
+  <data name="Log_NichtBegonnen" xml:space="preserve"><value>Der Lauf konnte nicht beginnen:</value></data>
+  <data name="Log_Quellen" xml:space="preserve"><value>Quellen</value></data>
+  <data name="Log_Quelle" xml:space="preserve"><value>{0} geprüft, {1} kopiert ({2}), {3} Fehler</value></data>
+  <data name="Log_Wiederholt" xml:space="preserve"><value>, {0} erst nach Wiederholung kopiert</value></data>
+  <data name="Log_NichtBearbeitet" xml:space="preserve"><value>nicht bearbeitet</value></data>
+  <data name="Log_Fehler" xml:space="preserve"><value>Fehler ({0})</value></data>
+  <data name="Log_Befehlszeile" xml:space="preserve"><value>Befehlszeile</value></data>
+  <data name="Log_NameAuftrag" xml:space="preserve"><value>Auftrag</value></data>
+  <data name="Sum_NichtAusgefuehrt" xml:space="preserve"><value>nicht ausgeführt – {0}</value></data>
+  <data name="Sum_Fertig" xml:space="preserve"><value>Fertig</value></data>
+  <data name="Sum_Abgebrochen" xml:space="preserve"><value>Abgebrochen</value></data>
+  <data name="Sum_Fehlergrenze" xml:space="preserve"><value>Abgebrochen (Fehlergrenze überschritten)</value></data>
+  <data name="Sum_Kopiert" xml:space="preserve"><value>{0}: {1} von {2} Dateien kopiert ({3}), </value></data>
+  <data name="Sum_Wiederholt" xml:space="preserve"><value>davon {0} nach Wiederholung, </value></data>
+  <data name="Sum_Ende" xml:space="preserve"><value>{0} Fehler, Dauer {1}.</value></data>
+  <data name="Einheiten" xml:space="preserve"><value>Byte|KB|MB|GB|TB</value></data>
+  <data name="Fehler_Zeile" xml:space="preserve"><value>Fehler: {0}</value></data>
+  <data name="Con_Hilfe" xml:space="preserve"><value>Hilfe:  {0} /?</value></data>
+  <data name="Con_Titel" xml:space="preserve"><value>{0} {1} - Befehlszeile</value></data>
+  <data name="Con_LaeuftAuftrag" xml:space="preserve"><value>Der Auftrag "{0}" läuft bereits.</value></data>
+  <data name="Con_LaeuftZiel" xml:space="preserve"><value>Der Auftrag für dieses Ziel läuft bereits.</value></data>
+  <data name="Con_Gespeichert" xml:space="preserve"><value>Auftrag gespeichert: {0}</value></data>
+  <data name="Con_AusfuehrenMit" xml:space="preserve"><value>Ausführen mit: {0}</value></data>
+  <data name="Con_NichtSpeichern" xml:space="preserve"><value>Der Auftrag kann nicht gespeichert werden: {0}</value></data>
+  <data name="Con_Auftrag" xml:space="preserve"><value>Auftrag:  {0}</value></data>
+  <data name="Con_Parameter" xml:space="preserve"><value>(Parameter der Befehlszeile)</value></data>
+  <data name="Con_Ziel" xml:space="preserve"><value>Ziel:     {0}</value></data>
+  <data name="Con_QuellenAlle" xml:space="preserve"><value>Quellen:  {0}, kopiert werden alle Dateien</value></data>
+  <data name="Con_QuellenGeaenderte" xml:space="preserve"><value>Quellen:  {0}, kopiert werden nur geänderte und neue Dateien</value></data>
+  <data name="Con_Quelle" xml:space="preserve"><value>{0} geprüft, {1} kopiert ({2}), {3} Fehler</value></data>
+  <data name="Con_Wiederholt" xml:space="preserve"><value>, {0} erst nach Wiederholung</value></data>
+  <data name="Con_WeitereFehler" xml:space="preserve"><value>... und {0} weitere, siehe Protokoll.</value></data>
+  <data name="Con_Ergebnis" xml:space="preserve"><value>Ergebnis:  {0}</value></data>
+  <data name="Con_Protokoll" xml:space="preserve"><value>Protokoll: {0}</value></data>
+  <data name="Con_Zaehlt" xml:space="preserve"><value>Zähle Dateien ... {0}</value></data>
+  <data name="Con_Ordnerzeit" xml:space="preserve"><value>Datum der Ordner wird übernommen ... {0} von {1}</value></data>
+  <data name="Con_Fortschritt" xml:space="preserve"><value>{0} von {1} geprüft, {2} kopiert, {3} Fehler</value></data>
+  <data name="Cli_Unerwartet" xml:space="preserve"><value>Unerwarteter Parameter "{0}" - es kann nur ein Auftrag angegeben werden (Quellen mit /source).</value></data>
+  <data name="Cli_Unbekannt" xml:space="preserve"><value>Unbekannter Schalter "{0}".</value></data>
+  <data name="Cli_NichtGefunden" xml:space="preserve"><value>Der Auftrag "{0}" wurde nicht gefunden.</value></data>
+  <data name="Cli_NichtLesbar" xml:space="preserve"><value>Der Auftrag "{0}" kann nicht gelesen werden: {1}</value></data>
+  <data name="Cli_WederNoch" xml:space="preserve"><value>Es ist weder ein Auftrag noch eine Quelle (/source) angegeben.</value></data>
+  <data name="Cli_KeineQuellen" xml:space="preserve"><value>Der Auftrag enthält keine Quellen.</value></data>
+  <data name="Cli_KeinZiel" xml:space="preserve"><value>Es ist kein Zielordner (/target) angegeben.</value></data>
+  <data name="Cli_PfadFehlt" xml:space="preserve"><value>Bei {0} fehlt der Pfad.</value></data>
+  <data name="Cli_PfadUngueltig" xml:space="preserve"><value>Ungültiger Pfad bei {0}: "{1}" ({2})</value></data>
+  <data name="Cli_WertFehlt" xml:space="preserve"><value>Nach {0} fehlt der Wert.</value></data>
+  <data name="Cli_ZahlAb" xml:space="preserve"><value>{0} erwartet eine ganze Zahl ab {1} (angegeben: "{2}").</value></data>
+  <data name="Cli_ZahlVonBis" xml:space="preserve"><value>{0} erwartet eine ganze Zahl von {1} bis {2} (angegeben: "{3}").</value></data>
+  <data name="Cli_Hilfe" xml:space="preserve"><value>Aufruf:
+  HS-Backup-cli.exe Auftrag.bu [Optionen]
+  HS-Backup-cli.exe /source &lt;Pfad&gt; [/source &lt;Pfad&gt; ...] /target &lt;Ordner&gt; [Optionen]
+
+  Auftrag.bu            Backup-Auftrag (wie in HS-Backup gespeichert); ohne Pfad
+                        wird er auch im Datenordner und neben der exe gesucht.
+  /source &lt;Pfad&gt;        Ordner (samt Unterordnern) oder Datei; mehrfach möglich.
+  /target &lt;Ordner&gt;      Zielordner (Laufwerk, Ordner oder \\Server\Freigabe).
+
+Optionen (ergänzen bzw. überschreiben die Angaben im Auftrag):
+  /folder &lt;Name&gt;        Sicherungsordner im Ziel.
+  /all                  alle Dateien kopieren (Standard: nur geänderte und neue).
+  /changed              nur geänderte und neue Dateien kopieren.
+  /drivefolders         im Ziel je Laufwerk ein Ordner (Disk_C ...).
+  /archivebit           Archivbit auswerten und danach zurücksetzen.
+  /foldertime           Datum der Ordner (erstellt, geändert) aus der Quelle
+                        übernehmen (Standard).
+  /nofoldertime         Datum der Ordner nicht übernehmen.
+  /errorlimit &lt;n&gt;       Abbruch nach mehr als n Fehlern (Standard 1000).
+  /retries &lt;n&gt;          erneute Versuche je Datei nach einem Fehler, 0-100
+                        (Standard 1).
+  /parallel &lt;n&gt;         so viele Dateien gleichzeitig kopieren, 1-32 (Standard 4;
+                        1 für eine klassische Festplatte).
+  /save &lt;Datei.bu&gt;      Auftrag als .bu-Datei speichern, ohne das Backup zu starten.
+  /silent               keine Fortschrittsanzeige, nur das Ergebnis.
+  /lang:de|en|es|fr     Sprache für diesen Aufruf.
+  /?                    diese Hilfe.
+
+Schalter dürfen mit / oder - beginnen. Pfade mit Leerzeichen in "..." setzen.
+Die deutschen Schalter früherer Versionen (/quelle, /ziel, /alle ...) gelten weiter.
+Ein Ordner wird erkannt, wenn er existiert oder der Pfad auf \ endet.
+
+Exitcodes: 0 = fehlerfrei, 1 = mit Fehlern, 2 = abgebrochen (Strg+C),
+           3 = Auftrag oder Parameter ungültig, 4 = Auftrag läuft bereits.
+
+Beispiel:
+  HS-Backup-cli.exe /source "C:\Daten" /source C:\Mail\post.pst /target E:\ /folder Sicherung</value></data>
+</root>

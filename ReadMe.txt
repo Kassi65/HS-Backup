@@ -1,213 +1,216 @@
-﻿HS-Backup 2.3.2
+﻿HS-Backup 2.4.0
 ===============
-HubeSoft – MIT-Lizenz – https://hubesoft.de
+HubeSoft – MIT License – https://hubesoft.de
 
-Sichert Ordner (samt Unterordnern) und einzelne Dateien in einen Zielordner –
-z. B. auf eine externe Festplatte, einen USB-Stick oder ein Netzlaufwerk. Die
-Sicherung ist eine einfache Kopie mit derselben Ordnerstruktur; gesicherte
-Dateien lassen sich jederzeit mit dem Explorer zurückkopieren.
+Backs up folders (including subfolders) and individual files to a target folder –
+for example on an external drive, a USB stick or a network drive. The backup is
+a plain copy with the same folder structure; you can copy your files back with
+Windows Explorer at any time.
 
-Das Besondere ist die Geschwindigkeit: HS-Backup kopiert mehrere Dateien
-gleichzeitig und liest jeden Ordner nur einmal. Im Test (4.040 Dateien,
-537 MB) sicherte HS-Backup mehr als doppelt so schnell wie Robocopy und
-rund siebenmal so schnell wie der Windows-Explorer; auf ein Netzlaufwerk
-(NAS) ein Drittel schneller als Robocopy. Alle Messwerte stehen unter
-https://github.com/Kassi65/HS-Backup#geschwindigkeit
+What makes it special is its speed: HS-Backup copies several files at once and
+reads each folder only once. In a test (4,040 files, 537 MB) HS-Backup backed up
+more than twice as fast as Robocopy and about seven times as fast as Windows
+Explorer; to a network drive (NAS) it was one third faster than Robocopy. All
+measurements are listed at
+https://github.com/Kassi65/HS-Backup#speed
 
 Installation
 ------------
-Voraussetzung: Windows 10 oder 11 (64 Bit).
+Requirement: Windows 10 or 11 (64-bit).
 
-Mit Installationsprogramm (empfohlen):
-  HS-Backup_Setup.exe starten und dem Assistenten folgen.
-  Administratorrechte sind nicht nötig. Danach ist HS-Backup im Startmenü
-  zu finden; entfernen über Windows-Einstellungen > Apps.
+With the installer (recommended):
+  Run HS-Backup_Setup.exe and follow the wizard. No administrator rights are
+  needed. HS-Backup then appears in the Start menu; remove it via Windows
+  Settings > Apps.
 
-Hinweis zu Windows SmartScreen:
-  Programm und Installationsprogramm sind nicht digital signiert. Beim
-  ersten Start kann Windows daher "Der Computer wurde durch Windows
-  geschützt" bzw. "Unbekannter Herausgeber" melden. Starten über
-  "Weitere Informationen" > "Trotzdem ausführen".
+Note on Windows SmartScreen:
+  Program and installer are not digitally signed. On first start Windows may
+  therefore report "Windows protected your PC" or "Unknown publisher". Start it
+  via "More info" > "Run anyway".
 
-Ohne Installation (portabel):
-  ZIP-Datei entpacken und HS-Backup.exe per Doppelklick starten.
+Without installation (portable):
+  Unzip the ZIP file and double-click HS-Backup.exe.
 
-Bedienung
----------
-1. Ordner oder Dateien in das Fenster ziehen oder über "Ordner hinzufügen …"
-   bzw. "Dateien hinzufügen …" auswählen. Ordner werden immer samt
-   Unterordnern gesichert.
-2. Zielordner wählen (z. B. E:\ oder \\Server\Freigabe) und optional einen
-   "Sicherungsordner im Ziel" angeben (z. B. HSBackup oder PC-Büro): Die
-   Sicherung wird dann in diesem Ordner innerhalb des Zielordners abgelegt.
-   So können sich mehrere PCs oder Aufträge ein Ziel teilen. Die Zeile
-   "Beispiel" zeigt, wohin eine Quelle gesichert wird.
-3. "Backup starten" klicken.
+Language
+--------
+HS-Backup is available in English, German, Spanish and French. On first start it
+uses the Windows display language (English if Windows uses another language).
+You can change it at any time in the "Language" menu; the change takes effect
+immediately. The parameter /lang:de, /lang:en, /lang:es or /lang:fr sets the
+language for one start only.
 
-Der Auftrag (Quellen, Ziel, Optionen) wird beim Start des Backups automatisch
-gespeichert. Beim ersten Start ist das der Standardauftrag
+Usage
+-----
+1. Drag folders or files into the window, or choose them with "Add folder …" or
+   "Add files …". Folders are always backed up including their subfolders.
+2. Choose the target folder (e.g. E:\ or \\Server\Share) and optionally enter a
+   "Backup folder in target" (e.g. HSBackup or Office-PC): the backup is then
+   stored in this folder inside the target folder. This way several PCs or jobs
+   can share one target. The "Example" line shows where a source will be copied.
+3. Click "Start backup".
+
+The job (sources, target, options) is saved automatically when the backup
+starts. On first start this is the default job
   %APPDATA%\HubeSoft\HS-Backup\default.bu
-Über das Menü "Datei" lassen sich weitere Aufträge anlegen, öffnen und
-speichern. Beim nächsten Programmstart wird automatisch der zuletzt
-geöffnete oder gespeicherte Auftrag wieder geladen.
+The "File" menu lets you create, open and save further jobs. On the next start
+the job you opened or saved last is loaded again.
 
-Optionen
---------
-Kopieren:
-  nur geänderte und neue Dateien (Standard)
-    Kopiert wird, wenn die Datei im Ziel fehlt, eine andere Größe hat oder
-    die Quelle neuer ist. Folgeläufe sind daher schnell.
-  alle Dateien
-    Kopiert jedes Mal alles.
-Laufwerksbuchstaben als Ordner (Disk_C):
-  Legt im Ziel je Laufwerk einen Ordner an (Disk_C, Disk_D …). Sinnvoll,
-  wenn Quellen von mehreren Laufwerken gesichert werden. Netzwerkpfade
-  landen immer unter UNC_Server\Freigabe.
-Archivbit auswerten und danach zurücksetzen:
-  Kopiert zusätzlich alle Dateien, deren Archivbit gesetzt ist, und setzt
-  es nach dem Kopieren zurück.
-Datum der Ordner (erstellt, geändert) aus der Quelle übernehmen (Standard: ein):
-  Die Ordner im Ziel erhalten dieselbe Erstell- und Änderungszeit wie die
-  Ordner in der Quelle – auch bereits vorhandene Ordner früherer
-  Sicherungen. Ist die Option aus, tragen die Ordner die Zeit der Sicherung.
-  Hinweis: Manche Netzlaufwerke (z. B. FRITZ!Box-NAS) speichern keine
-  Erstellzeit; dort wird nur das Änderungsdatum übernommen, das der
-  Explorer dann auch als Erstelldatum anzeigt.
-Fehlergrenze:
-  Dateien, die nicht gelesen werden können (z. B. weil sie geöffnet sind),
-  werden übersprungen und im Protokoll aufgeführt. Treten mehr Fehler als
-  angegeben auf, bricht das Backup ab (Standard 1000).
-Wiederholungen bei Fehlern:
-  Lässt sich eine Datei nicht kopieren (z. B. kurz gesperrt oder Netzwerk
-  kurz getrennt), wird sie nach einer Sekunde erneut versucht – so oft wie
-  angegeben (0 bis 100, Standard 1). Erst wenn alle Versuche scheitern,
-  zählt das als Fehler.
-Gleichzeitige Kopien:
-  So viele Dateien kopiert HS-Backup gleichzeitig (1 bis 32, Standard 4).
-  Mehr beschleunigt SSDs und Netzlaufwerke; für klassische Festplatten
-  (mit drehender Scheibe) ist 1 oft am schnellsten.
+Options
+-------
+Copy:
+  only changed and new files (default)
+    A file is copied if it is missing in the target, has a different size or
+    the source is newer. Follow-up runs are therefore fast.
+  all files
+    Copies everything every time.
+Drive letters as folders (Disk_C):
+  Creates one folder per drive in the target (Disk_C, Disk_D …). Useful when
+  sources from several drives are backed up. Network paths are always stored
+  under UNC_Server\Share.
+Use archive bit and reset it afterwards:
+  Additionally copies all files whose archive bit is set and resets it after
+  copying.
+Keep folder dates (created, modified) from the source (default: on):
+  Folders in the target get the same creation and modification time as the
+  folders in the source – including folders left from earlier backups. If the
+  option is off, the folders carry the time of the backup.
+  Note: some network drives (e.g. FRITZ!Box NAS) do not store a creation time;
+  there only the modification date is applied, which Explorer then also shows
+  as the creation date.
+Error limit:
+  Files that cannot be read (e.g. because they are open) are skipped and listed
+  in the log. If more errors than specified occur, the backup is cancelled
+  (default 1000).
+Retries after errors:
+  If a file cannot be copied (e.g. briefly locked or the network briefly
+  disconnected), it is tried again after one second – as often as specified
+  (0 to 100, default 1). Only if all attempts fail does it count as an error.
+Simultaneous copies:
+  The number of files HS-Backup copies at the same time (1 to 32, default 4).
+  More speeds up SSDs and network drives; for classic hard disks (with spinning
+  platters) 1 is often fastest.
 
-Hinweise
---------
-- Im Ziel werden keine Dateien gelöscht: Was in der Quelle gelöscht wurde,
-  bleibt in der Sicherung erhalten.
-- Es bleiben keine halb kopierten Dateien zurück: Wird ein Lauf
-  abgebrochen, entfernt HS-Backup die gerade kopierte Datei wieder. Eine
-  schon vorhandene Datei im Ziel wird erst ersetzt, wenn die neue Fassung
-  vollständig kopiert ist (Hilfsdatei *.hsbu-part).
-- Änderungs- und Erstelldatum der Dateien bleiben erhalten; schreibgeschützte
-  Dateien im Ziel werden überschrieben.
-- Übersprungen werden Papierkorb, "System Volume Information", Verknüpfungen
-  auf andere Ordner (Junctions) und der Zielordner selbst, falls er innerhalb
-  einer Quelle liegt.
-- Pfade mit mehr als 260 Zeichen werden unterstützt.
-- Nach jedem Lauf zeigt die Liste je Quelle das Ergebnis. Das ausführliche
-  Protokoll mit allen Fehlern öffnet "Protokoll anzeigen"; gespeichert werden
-  die letzten 30 Protokolle je Auftrag unter
+Notes
+-----
+- No files are deleted in the target: what was deleted in the source remains in
+  the backup.
+- No half-copied files are left behind: if a run is cancelled, HS-Backup removes
+  the file it was just copying. An existing file in the target is replaced only
+  once the new version has been copied completely (temporary file *.hsbu-part).
+- Modification and creation dates of files are preserved; read-only files in the
+  target are overwritten.
+- The Recycle Bin, "System Volume Information", links to other folders
+  (junctions) and the target folder itself (if it lies inside a source) are
+  skipped.
+- Paths longer than 260 characters are supported.
+- After each run the list shows the result for every source. "Show log" opens
+  the detailed log with all errors; the last 30 logs per job are kept in
   %LOCALAPPDATA%\HubeSoft\HS-Backup\Protokolle
-- "Datei > Verknüpfung auf dem Desktop erstellen …" legt eine Verknüpfung an,
-  die den Auftrag per Doppelklick sofort ausführt.
-- Menü "Darstellung": "System" (Standard) folgt der Windows-Einstellung für
-  den hellen/dunklen App-Modus; alternativ fest "Hell" oder "Dunkel".
-  Die Auswahl wird gespeichert unter
+- "File > Create desktop shortcut …" creates a shortcut that runs the job
+  immediately on double-click.
+- "Appearance" menu: "System" (default) follows the Windows setting for light or
+  dark app mode; alternatively always "Light" or "Dark". Appearance and language
+  are saved in
   %APPDATA%\HubeSoft\HS-Backup\einstellungen.ini
-- Bedienung per Tastatur: Alt zeigt die Tastenkürzel an (z. B. Alt+R zum
-  Starten, Alt+O für "Ordner hinzufügen"); Tab wechselt zwischen den
-  Feldern, Entf entfernt markierte Quellen.
-- Barrierefreiheit: Die Schrift folgt der Windows-Einstellung "Textgröße"
-  (mindestens 10 pt), alle Texte erfüllen den Mindestkontrast nach
-  WCAG 2.1 AA, Statusmeldungen werden Screenreadern angesagt. Ein
-  Windows-Kontrastdesign wird automatisch übernommen.
+- Keyboard: Alt shows the access keys; Tab moves between the fields, Del removes
+  selected sources.
+- Accessibility: the font follows the Windows "Text size" setting (at least
+  10 pt), all texts meet the WCAG 2.1 AA minimum contrast, status messages are
+  announced to screen readers. A Windows contrast theme is applied
+  automatically.
 
-Kommandozeile und Aufgabenplanung
----------------------------------
-  HS-Backup.exe                     öffnet den zuletzt verwendeten Auftrag
-  HS-Backup.exe Auftrag.bu          öffnet den Auftrag und startet sofort
-  HS-Backup.exe Auftrag.bu /auto    startet und schließt danach ohne Rückfrage
-  HS-Backup.exe /?                  zeigt die Hilfe
+Command line and Task Scheduler
+-------------------------------
+  HS-Backup.exe                    opens the job used last
+  HS-Backup.exe job.bu             opens the job and starts immediately
+  HS-Backup.exe job.bu /auto       starts and then closes without asking
+  HS-Backup.exe /?                 shows the help
 
-Ein Auftrag ohne Pfadangabe wird im Ordner %APPDATA%\HubeSoft\HS-Backup und
-neben HS-Backup.exe gesucht.
+A job given without a path is searched for in %APPDATA%\HubeSoft\HS-Backup and
+next to HS-Backup.exe.
 
-Exitcodes: 0 = fehlerfrei, 1 = mit Fehlern, 2 = abgebrochen,
-           3 = Auftrag nicht gefunden oder ungültig, 4 = Auftrag läuft bereits.
+Exit codes: 0 = no errors, 1 = with errors, 2 = cancelled,
+            3 = job not found or invalid, 4 = job is already running.
 
-Regelmäßiges Backup mit der Windows-Aufgabenplanung:
-  Aufgabe erstellen > Aktion "Programm starten" > Programm: HS-Backup.exe,
-  Argumente: "C:\Pfad\zum\Auftrag.bu" /auto
+Regular backups with the Windows Task Scheduler:
+  Create task > action "Start a program" > program: HS-Backup.exe,
+  arguments: "C:\Path\to\job.bu" /auto
 
-Befehlszeilenprogramm HS-Backup-cli.exe (ohne Fenster)
-------------------------------------------------------
-HS-Backup-cli.exe liegt neben HS-Backup.exe und sichert ohne Fenster; der
-Fortschritt und das Ergebnis erscheinen in der Konsole. Quellen und Ziel
-können direkt angegeben werden – eine .bu-Datei ist nicht nötig:
+Command-line program HS-Backup-cli.exe (without window)
+-------------------------------------------------------
+HS-Backup-cli.exe is located next to HS-Backup.exe and backs up without a
+window; progress and result appear in the console. Sources and target can be
+given directly – a .bu file is not required:
 
-  HS-Backup-cli.exe Auftrag.bu [Optionen]
-  HS-Backup-cli.exe /quelle <Pfad> [/quelle <Pfad> ...] /ziel <Ordner> [Optionen]
+  HS-Backup-cli.exe job.bu [options]
+  HS-Backup-cli.exe /source <path> [/source <path> ...] /target <folder> [options]
 
-  /quelle <Pfad>        Ordner (samt Unterordnern) oder Datei; mehrfach möglich
-  /ziel <Ordner>        Zielordner (Laufwerk, Ordner oder \\Server\Freigabe)
-  /ordner <Name>        Sicherungsordner im Ziel
-  /alle                 alle Dateien kopieren (Standard: nur geänderte und neue)
-  /geaendert            nur geänderte und neue Dateien kopieren
-  /laufwerksordner      im Ziel je Laufwerk ein Ordner (Disk_C ...)
-  /archivbit            Archivbit auswerten und danach zurücksetzen
-  /ordnerzeit           Datum der Ordner (erstellt, geändert) aus der Quelle
-                        übernehmen (Standard)
-  /keineordnerzeit      Datum der Ordner nicht übernehmen
-  /fehlergrenze <n>     Abbruch nach mehr als n Fehlern (Standard 1000)
-  /wiederholungen <n>   erneute Versuche je Datei nach einem Fehler, 0-100
-                        (Standard 1)
-  /parallel <n>         Dateien gleichzeitig kopieren, 1-32 (Standard 4)
-  /speichern <Datei.bu> Auftrag als .bu-Datei speichern, ohne zu sichern
-  /ruhig                keine Fortschrittsanzeige, nur das Ergebnis
-  /?                    Hilfe
+  /source <path>       folder (including subfolders) or file; can be repeated
+  /target <folder>     target folder (drive, folder or \\Server\Share)
+  /folder <name>       backup folder in the target
+  /all                 copy all files (default: only changed and new ones)
+  /changed             copy only changed and new files
+  /drivefolders        one folder per drive in the target (Disk_C ...)
+  /archivebit          use the archive bit and reset it afterwards
+  /foldertime          keep folder dates (created, modified) from the source
+                       (default)
+  /nofoldertime        do not keep folder dates
+  /errorlimit <n>      cancel after more than n errors (default 1000)
+  /retries <n>         retries per file after an error, 0-100 (default 1)
+  /parallel <n>        files copied at the same time, 1-32 (default 4)
+  /save <file.bu>      save the job as a .bu file without backing up
+  /silent              no progress display, only the result
+  /lang:de|en|es|fr    language for this call
+  /?                   help
 
-Mit einer .bu-Datei ergänzen bzw. überschreiben die Optionen deren Angaben.
-Strg+C bricht den Lauf sauber ab. Die Exitcodes sind dieselben wie oben;
-das Protokoll wird wie bei HS-Backup.exe gespeichert.
+With a .bu file the options complement or override its settings. Ctrl+C cancels
+the run cleanly. The exit codes are the same as above; the log is saved as for
+HS-Backup.exe. The German switches of earlier versions (/quelle, /ziel, /ordner,
+/alle, /ruhig ...) still work.
 
-Beispiele:
-  HS-Backup-cli.exe /quelle "C:\Eigene Dateien" /quelle C:\Mail\post.pst /ziel E:\ /ordner PC1
-  HS-Backup-cli.exe Auftrag.bu /alle /wiederholungen 3
-  HS-Backup-cli.exe /quelle C:\Daten /ziel \\nas\backup /speichern C:\Auftraege\nas.bu
+Examples:
+  HS-Backup-cli.exe /source "C:\My Files" /source C:\Mail\post.pst /target E:\ /folder PC1
+  HS-Backup-cli.exe job.bu /all /retries 3
+  HS-Backup-cli.exe /source C:\Data /target \\nas\backup /save C:\Jobs\nas.bu
 
-Aufträge aus HS-Backup 1.x (*.bu) können unverändert geöffnet werden.
+Jobs from HS-Backup 1.x (*.bu) can be opened unchanged.
 
-Lizenz
-------
-HS-Backup: MIT-Lizenz, Copyright (c) 1999-2026 HubeSoft (siehe LICENSE.txt).
+License
+-------
+HS-Backup: MIT License, Copyright (c) 1999-2026 HubeSoft (see LICENSE.txt).
 
-Webseite: https://hubesoft.de
-Quelltext und Downloads: https://github.com/Kassi65/HS-Backup
+Website: https://hubesoft.de
+Source code and downloads: https://github.com/Kassi65/HS-Backup
 
-Versionen
----------
-2.3.2  Absturz beim Entfernen markierter Quellen aus der Liste behoben.
-2.3.1  Das Datum der Ordner wird am Ende der Sicherung deutlich schneller
-       übernommen: nur noch, wo es abweicht, für mehrere Ordner gleichzeitig
-       und mit einem Zugriff je Ordner. Die Statuszeile zeigt dabei
-       "Datum der Ordner wird übernommen ...". Auf Netzlaufwerken ohne
-       Erstellzeit (z. B. FRITZ!Box-NAS) wird es nicht mehr bei jedem Lauf
-       neu geschrieben.
-2.3.0  Deutlich schnellere Sicherung: mehrere Dateien werden gleichzeitig
-       kopiert (neue Option "Gleichzeitige Kopien", 1 bis 32, Standard 4;
-       Befehlszeile /parallel), jeder Ordner wird nur einmal gelesen und
-       große Dateien werden am Windows-Dateicache vorbei kopiert.
-2.2.1  Die Ordner im Ziel erhalten jetzt auch das Änderungsdatum der Quelle
-       (das zeigt der Explorer an). Wirkt auch auf Netzlaufwerken ohne
-       Erstellzeit, z. B. FRITZ!Box-NAS.
-2.2.0  Neue Option "Erstellzeit der Ordner aus der Quelle übernehmen"
-       (Standard: ein; Befehlszeile /ordnerzeit bzw. /keineordnerzeit).
-2.1.0  Befehlszeilenprogramm HS-Backup-cli.exe: Backup ohne Fenster, Quellen
-       und Ziel direkt als Parameter, Fortschritt und Ergebnis in der
-       Konsole. Neue Option "Wiederholungen bei Fehlern" (0 bis 100,
-       Standard 1). Beim Start wird der zuletzt verwendete Auftrag geladen.
-2.0.1  Verweise auf die Webseite https://hubesoft.de (Menü "Hilfe",
-       Über-Dialog, Windows-App-Liste).
-2.0.0  Neuentwicklung in C# als 64-Bit-Programm: neues Design (hell, dunkel,
-       Kontrastdesign), Drag & Drop, Ergebnis je Quelle, Protokolle,
-       Automatikmodus mit Exitcodes, lange Pfade, barrierearm.
-       Keine Lizenzdatei mehr nötig – HS-Backup ist jetzt quelloffen
-       (MIT-Lizenz).
-1.3    Letzte Version für Visual Basic 6 (1999–2003).
+Versions
+--------
+2.4.0  English, Spanish and French in addition to German: window, installer,
+       help, logs and command line. The language follows Windows and can be
+       changed in the "Language" menu. The command line now has English
+       switches (/source, /target ...); the German ones still work.
+2.3.2  Fixed a crash when removing selected sources from the list.
+2.3.1  Folder dates are applied much faster at the end of a backup: only where
+       they differ, for several folders at once and with one access per folder.
+       The status line shows "Applying folder dates ...". On network drives
+       without creation time (e.g. FRITZ!Box NAS) they are no longer rewritten
+       on every run.
+2.3.0  Much faster backups: several files are copied at the same time (new
+       option "Simultaneous copies", 1 to 32, default 4; command line
+       /parallel), each folder is read only once and large files are copied
+       bypassing the Windows file cache.
+2.2.1  Folders in the target now also get the modification date of the source
+       (which is what Explorer shows). Also works on network drives without
+       creation time, e.g. FRITZ!Box NAS.
+2.2.0  New option to keep the creation time of folders from the source
+       (default: on).
+2.1.0  Command-line program HS-Backup-cli.exe: backup without window, sources
+       and target as parameters, progress and result in the console. New option
+       "Retries after errors" (0 to 100, default 1). The job used last is loaded
+       on start.
+2.0.1  References to the website https://hubesoft.de ("Help" menu, About
+       dialog, Windows app list).
+2.0.0  Rewritten in C# as a 64-bit program: new design (light, dark, contrast
+       theme), drag and drop, result per source, logs, automatic mode with exit
+       codes, long paths, accessible. No license file needed any more –
+       HS-Backup is now open source (MIT License).
+1.3    Last version for Visual Basic 6 (1999–2003).

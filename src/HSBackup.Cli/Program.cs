@@ -1,8 +1,9 @@
-using System;
-using System.Globalization;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using HubeSoft.Design;
+using static HubeSoft.Backup.Texte;
 
 namespace HubeSoft.Backup.Cli
 {
@@ -15,22 +16,23 @@ namespace HubeSoft.Backup.Cli
     {
         private const int ExitOk = 0, ExitError = 1, ExitInvalid = 3, ExitAlreadyRunning = 4;
         private const int MaxErrorsShown = 20;
-        private static readonly CultureInfo De = CultureInfo.GetCultureInfo("de-DE");
 
         private static int Main(string[] args)
         {
+            // im Programm gewählte Sprache bzw. Windows-Sprache; /lang:de|en|es|fr hat Vorrang
+            args = Sprache.Start(args, AppInfo.SavedLanguage());
             CliOptions o = CliOptions.Parse(args);
             if (o.Help)
             {
-                Out($"{AppInfo.Name} {AppInfo.Version} - Befehlszeile ({AppInfo.Website})");
+                Out(F("Con_Titel", AppInfo.Name, AppInfo.Version) + $" ({AppInfo.Website})");
                 Out("");
                 Console.Out.Write(Plain(CliOptions.Usage));
                 return ExitOk;
             }
             if (o.Error != null)
             {
-                Err("Fehler: " + o.Error);
-                Err("Hilfe:  HS-Backup-cli.exe /?");
+                Err(F("Fehler_Zeile", o.Error));
+                Err(F("Con_Hilfe", "HS-Backup-cli.exe"));
                 return ExitInvalid;
             }
 
@@ -44,7 +46,7 @@ namespace HubeSoft.Backup.Cli
                 catch (AbandonedMutexException) { owned = true; }
                 if (!owned)
                 {
-                    Err($"Der Auftrag {(o.JobPath != null ? "\"" + Path.GetFileName(o.JobPath) + "\"" : "für dieses Ziel")} läuft bereits.");
+                    Err(o.JobPath != null ? F("Con_LaeuftAuftrag", Path.GetFileName(o.JobPath)) : T("Con_LaeuftZiel"));
                     return ExitAlreadyRunning;
                 }
                 try { return Run(o); }
@@ -57,13 +59,13 @@ namespace HubeSoft.Backup.Cli
             try
             {
                 o.Job.Save(o.SavePath);
-                Out("Auftrag gespeichert: " + o.SavePath);
-                Out($"Ausführen mit:       HS-Backup-cli.exe \"{o.SavePath}\"");
+                Out(F("Con_Gespeichert", o.SavePath));
+                Out(F("Con_AusfuehrenMit", $"HS-Backup-cli.exe \"{o.SavePath}\""));
                 return ExitOk;
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
-                Err($"Fehler: Der Auftrag kann nicht gespeichert werden: {ex.Message.Trim()}");
+                Err(F("Fehler_Zeile", F("Con_NichtSpeichern", ex.Message.Trim())));
                 return ExitError;
             }
         }
@@ -75,10 +77,10 @@ namespace HubeSoft.Backup.Cli
 
             if (!o.Quiet)
             {
-                Out($"{AppInfo.Name} {AppInfo.Version} - Befehlszeile");
-                Out("Auftrag:  " + (o.JobPath ?? "(Parameter der Befehlszeile)"));
-                Out("Ziel:     " + job.TargetRoot);
-                Out($"Quellen:  {job.Sources.Count}, kopiert werden {(job.Mode == CopyMode.Alle ? "alle Dateien" : "nur geänderte und neue Dateien")}");
+                Out(F("Con_Titel", AppInfo.Name, AppInfo.Version));
+                Out(F("Con_Auftrag", o.JobPath ?? T("Con_Parameter")));
+                Out(F("Con_Ziel", job.TargetRoot));
+                Out(F(job.Mode == CopyMode.Alle ? "Con_QuellenAlle" : "Con_QuellenGeaenderte", job.Sources.Count));
                 Out("");
             }
 
@@ -103,7 +105,7 @@ namespace HubeSoft.Backup.Cli
                     line.Clear();
                 }
 
-                string log = BackupLog.Write(o.JobPath, job, result, "Befehlszeile");
+                string log = BackupLog.Write(o.JobPath, job, result, T("Log_Befehlszeile"));
                 PrintResult(o, result, log);
                 return result.ExitCode;
             }
@@ -113,7 +115,7 @@ namespace HubeSoft.Backup.Cli
         {
             if (r.FatalError != null)
             {
-                Err("Fehler: " + r.FatalError);
+                Err(F("Fehler_Zeile", r.FatalError));
             }
             else if (!o.Quiet)
             {
@@ -121,31 +123,31 @@ namespace HubeSoft.Backup.Cli
                 {
                     Out(s.Source.Path);
                     Out(s.Done || s.Checked > 0
-                        ? $"  {N(s.Checked)} geprüft, {N(s.Copied)} kopiert ({BackupLog.FormatBytes(s.Bytes)}), {N(s.Errors)} Fehler" +
-                          (s.Retried > 0 ? $", {N(s.Retried)} erst nach Wiederholung" : "")
-                        : "  nicht bearbeitet");
+                        ? "  " + F("Con_Quelle", N(s.Checked), N(s.Copied), BackupLog.FormatBytes(s.Bytes), N(s.Errors)) +
+                          (s.Retried > 0 ? F("Con_Wiederholt", N(s.Retried)) : "")
+                        : "  " + T("Log_NichtBearbeitet"));
                 }
                 Out("");
             }
 
             if (r.Errors.Count > 0)
             {
-                Err($"Fehler ({N(r.Errors.Count)}):");
+                Err(F("Log_Fehler", N(r.Errors.Count)) + ":");
                 foreach (BackupError e in r.Errors.Take(MaxErrorsShown))
                 {
                     Err("  " + e.Path);
                     Err("    " + e.Message.Trim());
                 }
                 if (r.Errors.Count > MaxErrorsShown)
-                    Err($"  ... und {N(r.Errors.Count - MaxErrorsShown)} weitere, siehe Protokoll.");
+                    Err("  " + F("Con_WeitereFehler", N(r.Errors.Count - MaxErrorsShown)));
                 Err("");
             }
 
-            Out("Ergebnis:  " + BackupLog.Summary(r));
-            if (log != null) Out("Protokoll: " + log);
+            Out(F("Con_Ergebnis", BackupLog.Summary(r)));
+            if (log != null) Out(F("Con_Protokoll", log));
         }
 
-        private static string N(long n) => n.ToString("N0", De);
+        private static string N(long n) => BackupLog.N(n);
 
         private static void Out(string text) => Console.Out.WriteLine(Plain(text));
 
@@ -156,9 +158,10 @@ namespace HubeSoft.Backup.Cli
         /// Statt sie als „?“ auszugeben, werden sie durch einfache Zeichen ersetzt.
         /// </summary>
         internal static string Plain(string text) => text
-            .Replace('„', '"').Replace('“', '"').Replace('”', '"')
+            .Replace('„', '"').Replace('“', '"').Replace('”', '"').Replace('›', '>')
             .Replace('‚', '\'').Replace('‘', '\'').Replace('’', '\'')
-            .Replace('–', '-').Replace('—', '-').Replace("…", "...").Replace('·', '-');
+            .Replace('–', '-').Replace('—', '-').Replace("…", "...").Replace('·', '-')
+            .Replace('\u202F', ' ');
 
         /// <summary>
         /// Fortschritt in einer Zeile, die per \r überschrieben wird. Die Engine meldet gedrosselt
@@ -175,11 +178,11 @@ namespace HubeSoft.Backup.Cli
             {
                 if (!enabled || p.Phase == BackupPhase.Fertig) return;
                 string text = p.Phase == BackupPhase.Zaehlen
-                    ? $"Zähle Dateien ... {N(p.Total)}"
+                    ? F("Con_Zaehlt", N(p.Total))
                     : p.Phase == BackupPhase.Ordnerzeit
-                    ? $"Datum der Ordner wird übernommen ... {N(p.FoldersDone)} von {N(p.FoldersTotal)}"
-                    : $"{N(p.Checked)} von {N(p.Total)} geprüft, {N(p.Copied)} kopiert, {N(p.Errors)} Fehler";
-                Write(text);
+                    ? F("Con_Ordnerzeit", N(p.FoldersDone), N(p.FoldersTotal))
+                    : F("Con_Fortschritt", N(p.Checked), N(p.Total), N(p.Copied), N(p.Errors));
+                Write(Plain(text));
             }
 
             private void Write(string text)

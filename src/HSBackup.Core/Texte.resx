@@ -1,0 +1,271 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="App_Beschreibung" xml:space="preserve"><value>Back up files and folders</value></data>
+  <data name="Menuezeile" xml:space="preserve"><value>Menu bar</value></data>
+  <data name="Menu_Datei" xml:space="preserve"><value>&amp;File</value></data>
+  <data name="Menu_Darstellung" xml:space="preserve"><value>&amp;Appearance</value></data>
+  <data name="Menu_Hilfe" xml:space="preserve"><value>&amp;Help</value></data>
+  <data name="Menu_Neu" xml:space="preserve"><value>&amp;New</value></data>
+  <data name="Menu_Oeffnen" xml:space="preserve"><value>&amp;Open …</value></data>
+  <data name="Menu_Speichern" xml:space="preserve"><value>&amp;Save</value></data>
+  <data name="Menu_SpeichernUnter" xml:space="preserve"><value>Save &amp;as …</value></data>
+  <data name="Menu_Verknuepfung" xml:space="preserve"><value>Create &amp;desktop shortcut …</value></data>
+  <data name="Menu_Protokollordner" xml:space="preserve"><value>Open lo&amp;g folder</value></data>
+  <data name="Menu_Beenden" xml:space="preserve"><value>E&amp;xit</value></data>
+  <data name="Menu_Befehlszeile" xml:space="preserve"><value>&amp;Command line and Task Scheduler …</value></data>
+  <data name="Menu_Webseite" xml:space="preserve"><value>HubeSoft on the &amp;web (hubesoft.de)</value></data>
+  <data name="Menu_Ueber" xml:space="preserve"><value>&amp;About {0} …</value></data>
+  <data name="Karte_Quellen" xml:space="preserve"><value>Sources</value></data>
+  <data name="Knopf_Ordner" xml:space="preserve"><value>Add f&amp;older …</value></data>
+  <data name="Knopf_Dateien" xml:space="preserve"><value>Add f&amp;iles …</value></data>
+  <data name="Knopf_Entfernen" xml:space="preserve"><value>R&amp;emove selected</value></data>
+  <data name="Spalte_Pfad" xml:space="preserve"><value>Path</value></data>
+  <data name="Spalte_Art" xml:space="preserve"><value>Type</value></data>
+  <data name="Spalte_Ergebnis" xml:space="preserve"><value>Result</value></data>
+  <data name="Liste_Info" xml:space="preserve"><value>Folders and files to back up, with the result of the last run. Del removes selected entries.</value></data>
+  <data name="Ablage_Haupt" xml:space="preserve"><value>Drag folders or files to back up here</value></data>
+  <data name="Ablage_Unter" xml:space="preserve"><value>or click here to select a folder</value></data>
+  <data name="Ablage_Name" xml:space="preserve"><value>Add folder – or drag folders and files here</value></data>
+  <data name="Art_Ordner" xml:space="preserve"><value>folder with subfolders</value></data>
+  <data name="Art_Datei" xml:space="preserve"><value>single file</value></data>
+  <data name="Ein_Eintrag" xml:space="preserve"><value>1 entry</value></data>
+  <data name="Anzahl_Eintraege" xml:space="preserve"><value>{0} entries</value></data>
+  <data name="Feld_Ziel" xml:space="preserve"><value>&amp;Target folder:</value></data>
+  <data name="Knopf_Durchsuchen" xml:space="preserve"><value>&amp;Browse …</value></data>
+  <data name="Name_ZielWaehlen" xml:space="preserve"><value>Select target folder</value></data>
+  <data name="Name_Ziel" xml:space="preserve"><value>Target folder</value></data>
+  <data name="Info_Ziel" xml:space="preserve"><value>Drive or folder to back up to, e.g. E:\ or \\server\share</value></data>
+  <data name="Feld_Unterordner" xml:space="preserve"><value>Bac&amp;kup folder in target:</value></data>
+  <data name="Name_Unterordner" xml:space="preserve"><value>Backup folder in target</value></data>
+  <data name="Hinweis_Unterordner" xml:space="preserve"><value>Folder in the target that receives the backup (optional)</value></data>
+  <data name="Feld_Kopieren" xml:space="preserve"><value>Copy:</value></data>
+  <data name="Wahl_Geaenderte" xml:space="preserve"><value>only &amp;changed and new files</value></data>
+  <data name="Wahl_Alle" xml:space="preserve"><value>a&amp;ll files</value></data>
+  <data name="Feld_Optionen" xml:space="preserve"><value>Options:</value></data>
+  <data name="Option_Laufwerk" xml:space="preserve"><value>Dri&amp;ve letters as folders (Disk_C)</value></data>
+  <data name="Option_Archivbit" xml:space="preserve"><value>Use a&amp;rchive bit and reset it afterwards</value></data>
+  <data name="Option_Ordnerzeit" xml:space="preserve"><value>Keep folder &amp;dates (created, modified) from the source</value></data>
+  <data name="Info_Laufwerk" xml:space="preserve"><value>Creates one folder per drive in the target, e.g. Disk_C</value></data>
+  <data name="Info_Archivbit" xml:space="preserve"><value>Also copies files with the archive bit set and clears it afterwards</value></data>
+  <data name="Info_Ordnerzeit" xml:space="preserve"><value>Folders in the target get the same creation and modification time as in the source instead of the backup time</value></data>
+  <data name="Feld_Fehlergrenze" xml:space="preserve"><value>Error li&amp;mit:</value></data>
+  <data name="Name_Fehlergrenze" xml:space="preserve"><value>Error limit</value></data>
+  <data name="Name_FehlergrenzePfeile" xml:space="preserve"><value>Increase or decrease error limit</value></data>
+  <data name="Hinweis_Fehlergrenze" xml:space="preserve"><value>errors – the backup is cancelled after that</value></data>
+  <data name="Feld_Wiederholungen" xml:space="preserve"><value>Retrie&amp;s after errors:</value></data>
+  <data name="Name_Wiederholungen" xml:space="preserve"><value>Retries after errors</value></data>
+  <data name="Name_WiederholungenPfeile" xml:space="preserve"><value>Increase or decrease retries</value></data>
+  <data name="Hinweis_Wiederholungen" xml:space="preserve"><value>How often a file is tried again after an error (0 to 100)</value></data>
+  <data name="Feld_Parallel" xml:space="preserve"><value>Simultaneous co&amp;pies:</value></data>
+  <data name="Name_Parallel" xml:space="preserve"><value>Simultaneous copies</value></data>
+  <data name="Name_ParallelPfeile" xml:space="preserve"><value>Increase or decrease simultaneous copies</value></data>
+  <data name="Hinweis_Parallel" xml:space="preserve"><value>files at once (1 for classic hard disks, more for SSDs and network drives)</value></data>
+  <data name="Beispiel" xml:space="preserve"><value>Example: {0}  →  {1}</value></data>
+  <data name="Beispiel_Quelle" xml:space="preserve"><value>C:\Data</value></data>
+  <data name="Beispiel_Ungueltig" xml:space="preserve"><value>The target folder contains invalid characters.</value></data>
+  <data name="Name_AktuelleDatei" xml:space="preserve"><value>Current file</value></data>
+  <data name="Name_Fortschritt" xml:space="preserve"><value>Backup progress</value></data>
+  <data name="Knopf_Protokoll" xml:space="preserve"><value>Sho&amp;w log</value></data>
+  <data name="Knopf_Starten" xml:space="preserve"><value>Start back&amp;up</value></data>
+  <data name="Knopf_Abbrechen" xml:space="preserve"><value>Ca&amp;ncel</value></data>
+  <data name="Name_Starten" xml:space="preserve"><value>Start backup</value></data>
+  <data name="Name_Abbrechen" xml:space="preserve"><value>Cancel backup</value></data>
+  <data name="Auftrag_Neu" xml:space="preserve"><value>New job</value></data>
+  <data name="Auftrag_Geaendert" xml:space="preserve"><value>{0} (changed)</value></data>
+  <data name="Kopf_Untertitel" xml:space="preserve"><value>Back up files and folders  ·  Job: {0}</value></data>
+  <data name="Kopf_Name" xml:space="preserve"><value>{0} – back up files and folders. Job: {1}</value></data>
+  <data name="Status_Bereit" xml:space="preserve"><value>Ready.</value></data>
+  <data name="Status_BereitLeer" xml:space="preserve"><value>Ready – please add folders or files.</value></data>
+  <data name="Status_KeineNeuen" xml:space="preserve"><value>No new sources – already in the list.</value></data>
+  <data name="Status_EineHinzu" xml:space="preserve"><value>1 source added.</value></data>
+  <data name="Status_Hinzu" xml:space="preserve"><value>{0} sources added.</value></data>
+  <data name="Status_EineEntfernt" xml:space="preserve"><value>1 source removed.</value></data>
+  <data name="Status_Entfernt" xml:space="preserve"><value>{0} sources removed.</value></data>
+  <data name="Status_Abbruch" xml:space="preserve"><value>Cancelling …</value></data>
+  <data name="Status_Zaehlt" xml:space="preserve"><value>Backup running – counting files …</value></data>
+  <data name="Status_Wartet" xml:space="preserve"><value>waiting</value></data>
+  <data name="Status_Gesichert" xml:space="preserve"><value>backing up …</value></data>
+  <data name="Fortschritt_Zaehlen" xml:space="preserve"><value>Counting files … {0}</value></data>
+  <data name="Fortschritt_Ordnerzeit" xml:space="preserve"><value>Applying folder dates … {0} of {1} folders</value></data>
+  <data name="Fortschritt_Kopieren" xml:space="preserve"><value>{0} of {1} files checked · {2} copied · errors: {3}</value></data>
+  <data name="Zeile_Kopiert" xml:space="preserve"><value>{0} of {1} copied</value></data>
+  <data name="Zeile_Fehler" xml:space="preserve"><value>, errors: {0}</value></data>
+  <data name="Zeile_Abgebrochen" xml:space="preserve"><value> – cancelled</value></data>
+  <data name="Zeile_NichtAusgefuehrt" xml:space="preserve"><value>not run</value></data>
+  <data name="Zeile_NichtBearbeitet" xml:space="preserve"><value>not processed</value></data>
+  <data name="Protokoll_Gespeichert" xml:space="preserve"><value>The log has been saved – “Show log” opens it.</value></data>
+  <data name="Protokoll_Fehlt" xml:space="preserve"><value>The log could not be written.</value></data>
+  <data name="Details_Protokoll" xml:space="preserve"><value>{0} Details in the log.</value></data>
+  <data name="Kontrast_Hinweis" xml:space="preserve"><value>A Windows contrast theme is active and takes precedence.</value></data>
+  <data name="Auftrag_Filter" xml:space="preserve"><value>Backup jobs (*.bu)|*.bu|All files (*.*)|*.*</value></data>
+  <data name="Auftrag_FilterSpeichern" xml:space="preserve"><value>Backup jobs (*.bu)|*.bu</value></data>
+  <data name="Alle_Dateien" xml:space="preserve"><value>All files (*.*)|*.*</value></data>
+  <data name="Dialog_Oeffnen" xml:space="preserve"><value>Open backup job</value></data>
+  <data name="Dialog_Speichern" xml:space="preserve"><value>Save backup job</value></data>
+  <data name="Datei_Vorschlag" xml:space="preserve"><value>Backup.bu</value></data>
+  <data name="Dialog_Ziel" xml:space="preserve"><value>Choose the target folder for the backup</value></data>
+  <data name="Dialog_Quellordner" xml:space="preserve"><value>Choose a folder to back up (including subfolders)</value></data>
+  <data name="Dialog_Quelldateien" xml:space="preserve"><value>Choose individual files to back up</value></data>
+  <data name="Auftrag_NichtLesen" xml:space="preserve"><value>The job “{0}” cannot be read:
+{1}</value></data>
+  <data name="Auftrag_NichtSpeichern" xml:space="preserve"><value>The job cannot be saved:
+{0}</value></data>
+  <data name="Frage_Aenderungen" xml:space="preserve"><value>Save the changes to the job “{0}”?</value></data>
+  <data name="Frage_Quelle" xml:space="preserve"><value>Please add at least one folder or file as a source.</value></data>
+  <data name="Frage_Ziel" xml:space="preserve"><value>Please enter a target folder.</value></data>
+  <data name="Verknuepfung_Info" xml:space="preserve"><value>Run backup job {0}</value></data>
+  <data name="Verknuepfung_Erstellt" xml:space="preserve"><value>Shortcut “{0}” created on the desktop.</value></data>
+  <data name="Verknuepfung_Fehler" xml:space="preserve"><value>The shortcut cannot be created:
+{0}</value></data>
+  <data name="Ueber_Text" xml:space="preserve"><value>{0}  Version {1} (64-bit)
+Backs up files and folders using backup jobs.
+
+{2}
+Licence text: see LICENSE.txt.
+
+Website: {3}
+
+Open the website in your browser now?</value></data>
+  <data name="Ueber_Titel" xml:space="preserve"><value>About {0}</value></data>
+  <data name="Fehler_Browser" xml:space="preserve"><value>The browser cannot be opened:
+{0}
+
+Address: {1}</value></data>
+  <data name="Hilfe_Titel" xml:space="preserve"><value>{0} – Help</value></data>
+  <data name="Befehlszeile_Titel" xml:space="preserve"><value>Command line and Task Scheduler</value></data>
+  <data name="Auftrag_NichtGefunden" xml:space="preserve"><value>The job “{0}” was not found.</value></data>
+  <data name="Auftrag_SchonOffen" xml:space="preserve"><value>The job “{0}” is already open in another window.</value></data>
+  <data name="Hilfe_Text" xml:space="preserve"><value>Usage:  HS-Backup.exe [job.bu] [/auto]
+
+no parameter	Opens the job used last for editing
+		(on first start the default job default.bu).
+cfg		same as no parameter (compatible with HS-Backup 1.x).
+job.bu		Opens the job and starts the backup at once.
+job.bu /auto	Starts the backup and closes the window afterwards
+		without asking – suitable for Windows Task Scheduler.
+/lang:de|en|es|fr	Language for this start.
+?, /?, help	shows this help.
+
+Exit codes: 0 = no errors, 1 = with errors, 2 = cancelled,
+3 = job not found or invalid, 4 = job is already running.
+
+Without a window, with output in the console – even without a .bu file:
+HS-Backup-cli.exe /source C:\Data /target E:\ (help: HS-Backup-cli.exe /?)
+
+Logs: %LOCALAPPDATA%\HubeSoft\HS-Backup\Protokolle</value></data>
+  <data name="Err_KeinZiel" xml:space="preserve"><value>No target folder is specified.</value></data>
+  <data name="Err_KeineQuellen" xml:space="preserve"><value>The job contains no sources.</value></data>
+  <data name="Err_ZielFehlt" xml:space="preserve"><value>The target “{0}” is not reachable (drive missing or network disconnected).</value></data>
+  <data name="Err_ZielAnlegen" xml:space="preserve"><value>The target folder “{0}” cannot be created: {1}</value></data>
+  <data name="Err_Pfad" xml:space="preserve"><value>Invalid path: {0}</value></data>
+  <data name="Err_DateiFehlt" xml:space="preserve"><value>File not found.</value></data>
+  <data name="Err_OrdnerFehlt" xml:space="preserve"><value>Folder not found.</value></data>
+  <data name="Err_Ordner" xml:space="preserve"><value>Target folder cannot be created: {0}</value></data>
+  <data name="Err_Versuche" xml:space="preserve"><value>{0} (after {1} attempts)</value></data>
+  <data name="Log_Titel" xml:space="preserve"><value>{0} {1} – log of the backup run</value></data>
+  <data name="Log_Gestartet" xml:space="preserve"><value>Started</value></data>
+  <data name="Log_Dauer" xml:space="preserve"><value>Duration</value></data>
+  <data name="Log_Auftrag" xml:space="preserve"><value>Job</value></data>
+  <data name="Log_NichtGespeichert" xml:space="preserve"><value>(not saved)</value></data>
+  <data name="Log_Ziel" xml:space="preserve"><value>Target</value></data>
+  <data name="Log_Kopieren" xml:space="preserve"><value>Copy</value></data>
+  <data name="Log_Alle" xml:space="preserve"><value>all files</value></data>
+  <data name="Log_Geaenderte" xml:space="preserve"><value>changed files only</value></data>
+  <data name="Log_Ordnerzeit" xml:space="preserve"><value>Folder dates</value></data>
+  <data name="Log_OrdnerzeitJa" xml:space="preserve"><value>dates (created, modified) taken from the source</value></data>
+  <data name="Log_OrdnerzeitNein" xml:space="preserve"><value>not taken over</value></data>
+  <data name="Log_Wiederholen" xml:space="preserve"><value>Retries</value></data>
+  <data name="Log_WiederholenNein" xml:space="preserve"><value>no</value></data>
+  <data name="Log_WiederholenEinmal" xml:space="preserve"><value>once per file after an error</value></data>
+  <data name="Log_WiederholenBis" xml:space="preserve"><value>up to {0} times per file after an error</value></data>
+  <data name="Log_Ergebnis" xml:space="preserve"><value>Result</value></data>
+  <data name="Log_NichtBegonnen" xml:space="preserve"><value>The run could not start:</value></data>
+  <data name="Log_Quellen" xml:space="preserve"><value>Sources</value></data>
+  <data name="Log_Quelle" xml:space="preserve"><value>{0} checked, {1} copied ({2}), errors: {3}</value></data>
+  <data name="Log_Wiederholt" xml:space="preserve"><value>, {0} copied only after a retry</value></data>
+  <data name="Log_NichtBearbeitet" xml:space="preserve"><value>not processed</value></data>
+  <data name="Log_Fehler" xml:space="preserve"><value>Errors ({0})</value></data>
+  <data name="Log_Befehlszeile" xml:space="preserve"><value>Command line</value></data>
+  <data name="Log_NameAuftrag" xml:space="preserve"><value>Job</value></data>
+  <data name="Sum_NichtAusgefuehrt" xml:space="preserve"><value>not run – {0}</value></data>
+  <data name="Sum_Fertig" xml:space="preserve"><value>Done</value></data>
+  <data name="Sum_Abgebrochen" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="Sum_Fehlergrenze" xml:space="preserve"><value>Cancelled (error limit exceeded)</value></data>
+  <data name="Sum_Kopiert" xml:space="preserve"><value>{0}: {1} of {2} files copied ({3}), </value></data>
+  <data name="Sum_Wiederholt" xml:space="preserve"><value>{0} of them after a retry, </value></data>
+  <data name="Sum_Ende" xml:space="preserve"><value>errors: {0}, duration {1}.</value></data>
+  <data name="Einheiten" xml:space="preserve"><value>bytes|KB|MB|GB|TB</value></data>
+  <data name="Fehler_Zeile" xml:space="preserve"><value>Error: {0}</value></data>
+  <data name="Con_Hilfe" xml:space="preserve"><value>Help:  {0} /?</value></data>
+  <data name="Con_Titel" xml:space="preserve"><value>{0} {1} - command line</value></data>
+  <data name="Con_LaeuftAuftrag" xml:space="preserve"><value>The job "{0}" is already running.</value></data>
+  <data name="Con_LaeuftZiel" xml:space="preserve"><value>The job for this target is already running.</value></data>
+  <data name="Con_Gespeichert" xml:space="preserve"><value>Job saved: {0}</value></data>
+  <data name="Con_AusfuehrenMit" xml:space="preserve"><value>Run with: {0}</value></data>
+  <data name="Con_NichtSpeichern" xml:space="preserve"><value>The job cannot be saved: {0}</value></data>
+  <data name="Con_Auftrag" xml:space="preserve"><value>Job:      {0}</value></data>
+  <data name="Con_Parameter" xml:space="preserve"><value>(command line parameters)</value></data>
+  <data name="Con_Ziel" xml:space="preserve"><value>Target:   {0}</value></data>
+  <data name="Con_QuellenAlle" xml:space="preserve"><value>Sources:  {0}, all files are copied</value></data>
+  <data name="Con_QuellenGeaenderte" xml:space="preserve"><value>Sources:  {0}, only changed and new files are copied</value></data>
+  <data name="Con_Quelle" xml:space="preserve"><value>{0} checked, {1} copied ({2}), errors: {3}</value></data>
+  <data name="Con_Wiederholt" xml:space="preserve"><value>, {0} only after a retry</value></data>
+  <data name="Con_WeitereFehler" xml:space="preserve"><value>... and {0} more, see the log.</value></data>
+  <data name="Con_Ergebnis" xml:space="preserve"><value>Result:    {0}</value></data>
+  <data name="Con_Protokoll" xml:space="preserve"><value>Log:       {0}</value></data>
+  <data name="Con_Zaehlt" xml:space="preserve"><value>Counting files ... {0}</value></data>
+  <data name="Con_Ordnerzeit" xml:space="preserve"><value>Applying folder dates ... {0} of {1}</value></data>
+  <data name="Con_Fortschritt" xml:space="preserve"><value>{0} of {1} checked, {2} copied, {3} errors</value></data>
+  <data name="Cli_Unerwartet" xml:space="preserve"><value>Unexpected parameter "{0}" - only one job can be given (use /source for sources).</value></data>
+  <data name="Cli_Unbekannt" xml:space="preserve"><value>Unknown switch "{0}".</value></data>
+  <data name="Cli_NichtGefunden" xml:space="preserve"><value>The job "{0}" was not found.</value></data>
+  <data name="Cli_NichtLesbar" xml:space="preserve"><value>The job "{0}" cannot be read: {1}</value></data>
+  <data name="Cli_WederNoch" xml:space="preserve"><value>Neither a job nor a source (/source) is given.</value></data>
+  <data name="Cli_KeineQuellen" xml:space="preserve"><value>The job contains no sources.</value></data>
+  <data name="Cli_KeinZiel" xml:space="preserve"><value>No target folder (/target) is given.</value></data>
+  <data name="Cli_PfadFehlt" xml:space="preserve"><value>The path is missing after {0}.</value></data>
+  <data name="Cli_PfadUngueltig" xml:space="preserve"><value>Invalid path for {0}: "{1}" ({2})</value></data>
+  <data name="Cli_WertFehlt" xml:space="preserve"><value>The value is missing after {0}.</value></data>
+  <data name="Cli_ZahlAb" xml:space="preserve"><value>{0} expects a whole number from {1} (given: "{2}").</value></data>
+  <data name="Cli_ZahlVonBis" xml:space="preserve"><value>{0} expects a whole number from {1} to {2} (given: "{3}").</value></data>
+  <data name="Cli_Hilfe" xml:space="preserve"><value>Usage:
+  HS-Backup-cli.exe job.bu [options]
+  HS-Backup-cli.exe /source &lt;path&gt; [/source &lt;path&gt; ...] /target &lt;folder&gt; [options]
+
+  job.bu                backup job (as saved by HS-Backup); without a path it is
+                        also searched in the data folder and next to the exe.
+  /source &lt;path&gt;        folder (including subfolders) or file; several allowed.
+  /target &lt;folder&gt;      target folder (drive, folder or \\server\share).
+
+Options (add to or override the settings in the job):
+  /folder &lt;name&gt;        backup folder in the target.
+  /all                  copy all files (default: only changed and new ones).
+  /changed              copy only changed and new files.
+  /drivefolders         one folder per drive in the target (Disk_C ...).
+  /archivebit           use the archive bit and reset it afterwards.
+  /foldertime           take folder dates (created, modified) from the source
+                        (default).
+  /nofoldertime         do not take over folder dates.
+  /errorlimit &lt;n&gt;       cancel after more than n errors (default 1000).
+  /retries &lt;n&gt;          retries per file after an error, 0-100 (default 1).
+  /parallel &lt;n&gt;         copy this many files at once, 1-32 (default 4;
+                        1 for a classic hard disk).
+  /save &lt;file.bu&gt;       save the job as a .bu file without starting the backup.
+  /silent               no progress display, only the result.
+  /lang:de|en|es|fr     language for this call.
+  /?                    this help.
+
+Switches may start with / or -. Put paths with spaces in "...".
+The German switches of earlier versions (/quelle, /ziel, /alle ...) still work.
+A path is treated as a folder if it exists as one or ends with \.
+
+Exit codes: 0 = no errors, 1 = with errors, 2 = cancelled (Ctrl+C),
+            3 = invalid job or parameter, 4 = job is already running.
+
+Example:
+  HS-Backup-cli.exe /source "C:\Data" /source C:\Mail\post.pst /target E:\ /folder Backup</value></data>
+</root>

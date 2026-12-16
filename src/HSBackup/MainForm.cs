@@ -1,9 +1,8 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -12,6 +11,8 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Windows.Forms.Automation;
 using Microsoft.Win32;
+using HubeSoft.Design;
+using static HubeSoft.Backup.Texte;
 
 namespace HubeSoft.Backup
 {
@@ -23,20 +24,19 @@ namespace HubeSoft.Backup
     /// </summary>
     internal sealed class MainForm : Form
     {
-        private static readonly CultureInfo De = CultureInfo.GetCultureInfo("de-DE");
-
         /// <summary>Ein Listeneintrag: Quelle und Ergebnis des letzten Laufs.</summary>
         private sealed class Entry
         {
             public Entry(BackupSource source) { Source = source; }
             public BackupSource Source { get; }
             public StatusKind Kind { get; set; } = StatusKind.Ready;
+            /// <summary>Text der Spalte „Ergebnis“ – als Funktion, damit er der Sprache folgt.</summary>
+            public Func<string> Result { get; set; } = () => "";
+            public string Art => T(Source.IsFolder ? "Art_Ordner" : "Art_Datei");
         }
 
-        // „&“ markiert das Tastenkürzel (Alt + Buchstabe); jedes Kürzel nur einmal vergeben.
-        // Vergeben: D A H (Menü) · O T E (Quellen) · Z S N G L B I U F W K (Ziel/Optionen) · P R C (Aktionsleiste)
-        private const string StartText = "Backup sta&rten";
-        private const string CancelText = "Abbre&chen";
+        // Alle sichtbaren Texte setzt ApplyTexts() – nur so wirkt ein Sprachwechsel sofort.
+        // „&“ in den Texten markiert das Tastenkürzel (Alt + Buchstabe); je Sprache jedes nur einmal.
 
         private readonly string startJobPath;
         private readonly bool startNow;
@@ -44,22 +44,23 @@ namespace HubeSoft.Backup
 
         // Menü
         private readonly MenuStrip menu = new MenuStrip();
-        private readonly ToolStripMenuItem mnuFile = new ToolStripMenuItem("&Datei");
-        private readonly ToolStripMenuItem mnuNew = new ToolStripMenuItem("&Neu") { ShortcutKeys = Keys.Control | Keys.N };
-        private readonly ToolStripMenuItem mnuOpen = new ToolStripMenuItem("Ö&ffnen …") { ShortcutKeys = Keys.Control | Keys.O };
-        private readonly ToolStripMenuItem mnuSave = new ToolStripMenuItem("&Speichern") { ShortcutKeys = Keys.Control | Keys.S };
-        private readonly ToolStripMenuItem mnuSaveAs = new ToolStripMenuItem("Speichern &unter …");
-        private readonly ToolStripMenuItem mnuShortcut = new ToolStripMenuItem("&Verknüpfung auf dem Desktop erstellen …");
-        private readonly ToolStripMenuItem mnuLogFolder = new ToolStripMenuItem("&Protokollordner öffnen");
-        private readonly ToolStripMenuItem mnuExit = new ToolStripMenuItem("&Beenden");
-        private readonly ToolStripMenuItem mnuTheme = new ToolStripMenuItem("D&arstellung");
-        private readonly ToolStripMenuItem mnuSystem = new ToolStripMenuItem("&System (wie Windows)") { Tag = ThemeMode.System };
-        private readonly ToolStripMenuItem mnuLight = new ToolStripMenuItem("&Hell") { Tag = ThemeMode.Hell };
-        private readonly ToolStripMenuItem mnuDark = new ToolStripMenuItem("D&unkel") { Tag = ThemeMode.Dunkel };
-        private readonly ToolStripMenuItem mnuHelp = new ToolStripMenuItem("&Hilfe");
-        private readonly ToolStripMenuItem mnuCmdLine = new ToolStripMenuItem("&Kommandozeile und Aufgabenplanung …");
-        private readonly ToolStripMenuItem mnuWebsite = new ToolStripMenuItem("HubeSoft im &Web (hubesoft.de)");
-        private readonly ToolStripMenuItem mnuAbout = new ToolStripMenuItem("Ü&ber HS-Backup …");
+        private readonly ToolStripMenuItem mnuFile = new ToolStripMenuItem();
+        private readonly ToolStripMenuItem mnuNew = new ToolStripMenuItem { ShortcutKeys = Keys.Control | Keys.N };
+        private readonly ToolStripMenuItem mnuOpen = new ToolStripMenuItem { ShortcutKeys = Keys.Control | Keys.O };
+        private readonly ToolStripMenuItem mnuSave = new ToolStripMenuItem { ShortcutKeys = Keys.Control | Keys.S };
+        private readonly ToolStripMenuItem mnuSaveAs = new ToolStripMenuItem();
+        private readonly ToolStripMenuItem mnuShortcut = new ToolStripMenuItem();
+        private readonly ToolStripMenuItem mnuLogFolder = new ToolStripMenuItem();
+        private readonly ToolStripMenuItem mnuExit = new ToolStripMenuItem();
+        private readonly ToolStripMenuItem mnuTheme = new ToolStripMenuItem();
+        private readonly ToolStripMenuItem mnuSystem = new ToolStripMenuItem { Tag = ThemeMode.System };
+        private readonly ToolStripMenuItem mnuLight = new ToolStripMenuItem { Tag = ThemeMode.Hell };
+        private readonly ToolStripMenuItem mnuDark = new ToolStripMenuItem { Tag = ThemeMode.Dunkel };
+        private readonly SprachMenu mnuLanguage = new SprachMenu();
+        private readonly ToolStripMenuItem mnuHelp = new ToolStripMenuItem();
+        private readonly ToolStripMenuItem mnuCmdLine = new ToolStripMenuItem();
+        private readonly ToolStripMenuItem mnuWebsite = new ToolStripMenuItem();
+        private readonly ToolStripMenuItem mnuAbout = new ToolStripMenuItem();
 
         // Kopf und Layout
         private readonly HeaderBanner header = new HeaderBanner();
@@ -68,47 +69,51 @@ namespace HubeSoft.Backup
         private readonly CardTable settingsCard = new CardTable();
 
         // Karte „Quellen“
-        private readonly Label lblListTitle = new Label { Text = "Quellen", AutoSize = true, UseMnemonic = false };
+        private readonly Label lblListTitle = new Label { AutoSize = true, UseMnemonic = false };
         private readonly Label lblCount = new Label { AutoSize = true, UseMnemonic = false };
-        private readonly Button btnAddFolder = new Button { Text = "&Ordner hinzufügen …" };
-        private readonly Button btnAddFiles = new Button { Text = "Da&teien hinzufügen …" };
-        private readonly Button btnRemove = new Button { Text = "Markierte &entfernen" };
+        private readonly Button btnAddFolder = new Button();
+        private readonly Button btnAddFiles = new Button();
+        private readonly Button btnRemove = new Button();
         private readonly SmoothListView list = new SmoothListView();
         private readonly DropZone dropZone = new DropZone();
 
         // Karte „Ziel und Optionen“
-        private readonly Label lblTarget = new Label { Text = "&Zielordner:", AutoSize = true };
+        private readonly Label lblTarget = new Label { AutoSize = true };
         private readonly TextBox txtTarget = new TextBox { BorderStyle = BorderStyle.FixedSingle };
-        private readonly Button btnTarget = new Button { Text = "Durch&suchen …" };
-        private readonly Label lblSub = new Label { Text = "Sicheru&ngsordner im Ziel:", AutoSize = true };
+        private readonly Button btnTarget = new Button();
+        private readonly Label lblSub = new Label { AutoSize = true };
         private readonly TextBox txtSub = new TextBox { BorderStyle = BorderStyle.FixedSingle };
-        private readonly Label lblSubHint = new Label { Text = "Ordner im Ziel, in dem die Sicherung abgelegt wird (optional)", AutoSize = true, UseMnemonic = false };
-        private readonly Label lblMode = new Label { Text = "Kopieren:", AutoSize = true };
-        private readonly RadioButton rbChanged = new RadioButton { Text = "nur &geänderte und neue Dateien", AutoSize = true, Checked = true };
-        private readonly RadioButton rbAll = new RadioButton { Text = "a&lle Dateien", AutoSize = true };
-        private readonly Label lblOptions = new Label { Text = "Optionen:", AutoSize = true };
-        private readonly CheckBox chkDrive = new CheckBox { Text = "Laufwerks&buchstaben als Ordner (Disk_C)", AutoSize = true };
-        private readonly CheckBox chkArchive = new CheckBox { Text = "Arch&ivbit auswerten und danach zurücksetzen", AutoSize = true };
-        private readonly CheckBox chkFolderTime = new CheckBox { Text = "Datum der Ordner (erstellt, geändert) a&us der Quelle übernehmen", AutoSize = true, Checked = true };
-        private readonly Label lblLimit = new Label { Text = "&Fehlergrenze:", AutoSize = true };
+        private readonly Label lblSubHint = new Label { AutoSize = true, UseMnemonic = false };
+        private readonly Label lblMode = new Label { AutoSize = true };
+        private readonly RadioButton rbChanged = new RadioButton { AutoSize = true, Checked = true };
+        private readonly RadioButton rbAll = new RadioButton { AutoSize = true };
+        private readonly Label lblOptions = new Label { AutoSize = true };
+        private readonly CheckBox chkDrive = new CheckBox { AutoSize = true };
+        private readonly CheckBox chkArchive = new CheckBox { AutoSize = true };
+        private readonly CheckBox chkFolderTime = new CheckBox { AutoSize = true, Checked = true };
+        private readonly Label lblLimit = new Label { AutoSize = true };
         private readonly NumericUpDown numLimit = new NumericUpDown { Minimum = 1, Maximum = 1000000, Value = BackupJob.DefaultErrorLimit, ThousandsSeparator = true };
-        private readonly Label lblLimitHint = new Label { Text = "Fehler – danach wird das Backup abgebrochen", AutoSize = true, UseMnemonic = false };
-        private readonly Label lblRetries = new Label { Text = "&Wiederholungen bei Fehlern:", AutoSize = true };
+        private readonly Label lblLimitHint = new Label { AutoSize = true, UseMnemonic = false };
+        private readonly Label lblRetries = new Label { AutoSize = true };
         private readonly NumericUpDown numRetries = new NumericUpDown { Minimum = 0, Maximum = BackupJob.MaxRetries, Value = BackupJob.DefaultRetries };
-        private readonly Label lblParallel = new Label { Text = "Gleichzeitige &Kopien:", AutoSize = true };
+        private readonly Label lblParallel = new Label { AutoSize = true };
         private readonly NumericUpDown numParallel = new NumericUpDown { Minimum = 1, Maximum = BackupJob.MaxParallel, Value = BackupJob.DefaultParallel };
-        private readonly Label lblParallelHint = new Label { Text = "Dateien gleichzeitig (1 für klassische Festplatten, mehr für SSD und Netzlaufwerke)", AutoSize = true, UseMnemonic = false };
-        private readonly Label lblRetriesHint = new Label { Text = "So oft wird eine Datei nach einem Fehler erneut versucht (0 bis 100)", AutoSize = true, UseMnemonic = false };
+        private readonly Label lblParallelHint = new Label { AutoSize = true, UseMnemonic = false };
+        private readonly Label lblRetriesHint = new Label { AutoSize = true, UseMnemonic = false };
         private readonly Label lblExample = new Label { AutoSize = false, AutoEllipsis = true, UseMnemonic = false };
+        private readonly Label lblPlaceholder = new Label { AutoSize = true, UseMnemonic = false };    // leere Bezeichnung für die Beispielzeile
+        private readonly Label lblPlaceholder2 = new Label { AutoSize = true, UseMnemonic = false };   // … und für die zweite Optionszeile
         private readonly ToolTip toolTip = new ToolTip();
 
         // Aktionsleiste
         private readonly Label lblStatus = new Label { AutoSize = false, AutoEllipsis = true, UseMnemonic = false };
         private readonly Label lblFile = new Label { AutoSize = false, AutoEllipsis = true, UseMnemonic = false };
         private readonly SlimProgressBar progress = new SlimProgressBar();
-        private readonly Button btnLog = new Button { Text = "&Protokoll anzeigen" };
-        private readonly Button btnStart = new Button { Text = StartText };
+        private readonly Button btnLog = new Button();
+        private readonly Button btnStart = new Button();
 
+        private Func<string> statusText;       // Statuszeile und Dateizeile als Funktion, damit sie
+        private Func<string> fileText;         // einem Sprachwechsel folgen; null = leer
         private ThemeMode themeMode;
         private Palette palette = Palette.Light;
         private CancellationTokenSource cts;   // != null, solange ein Backup läuft
@@ -132,6 +137,7 @@ namespace HubeSoft.Backup
             themeMode = Settings.LoadTheme();
             palette = ThemeHelper.Resolve(themeMode);
             BuildUi();
+            ApplyTexts();
             WireEvents();
             UpdateUi();
         }
@@ -162,10 +168,9 @@ namespace HubeSoft.Backup
             });
             mnuTheme.DropDownItems.AddRange(new ToolStripItem[] { mnuSystem, mnuLight, mnuDark });
             mnuHelp.DropDownItems.AddRange(new ToolStripItem[] { mnuCmdLine, mnuWebsite, new ToolStripSeparator(), mnuAbout });
-            menu.Items.AddRange(new ToolStripItem[] { mnuFile, mnuTheme, mnuHelp });
+            menu.Items.AddRange(new ToolStripItem[] { mnuFile, mnuTheme, mnuLanguage, mnuHelp });
             menu.Font = Font;
             menu.Padding = new Padding(S(8), S(2), 0, S(2));
-            menu.AccessibleName = "Menüzeile";
             MainMenuStrip = menu;
 
             // Kopfbereich
@@ -256,19 +261,14 @@ namespace HubeSoft.Backup
             list.AllowDrop = true;
             list.OwnerDraw = true;
             list.SmallImageList = new ImageList { ImageSize = new Size(1, S(34)) };   // bestimmt die Zeilenhöhe
-            list.Columns.Add("Pfad", S(430));
-            list.Columns.Add("Art", S(200));
-            list.Columns.Add("Ergebnis", S(240));
-            list.AccessibleName = "Quellen";
-            list.AccessibleDescription = "Zu sichernde Ordner und Dateien mit dem Ergebnis des letzten Laufs. Entf entfernt markierte Einträge.";
+            list.Columns.Add("", S(430));
+            list.Columns.Add("", S(200));
+            list.Columns.Add("", S(240));
 
             dropZone.Dock = DockStyle.Fill;
             dropZone.AllowDrop = true;
             dropZone.Radius = S(8);
-            dropZone.MainText = "Ordner oder Dateien zum Sichern hierher ziehen";
-            dropZone.SubText = "oder hier klicken, um einen Ordner auszuwählen";
             dropZone.MainFont = new Font(Font.FontFamily, Font.SizeInPoints + 3f);
-            dropZone.AccessibleName = "Ordner hinzufügen – oder Ordner und Dateien hierher ziehen";
 
             host.Controls.Add(list);
             host.Controls.Add(dropZone);
@@ -293,22 +293,8 @@ namespace HubeSoft.Backup
             settingsCard.RowCount = 9;
             for (int i = 0; i < 9; i++) settingsCard.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
-            var labels = new[] { lblTarget, lblSub, lblMode, lblOptions, lblLimit, lblRetries, lblParallel };
-            int labelWidth = labels.Max(l => TextRenderer.MeasureText(l.Text.Replace("&", ""), Font).Width);
-            var placeholder = new Label { AutoSize = true, UseMnemonic = false };   // leere Bezeichnung für die Beispielzeile
-            var placeholder2 = new Label { AutoSize = true, UseMnemonic = false };  // leere Bezeichnung für die zweite Optionszeile
-            foreach (Label l in labels.Concat(new[] { placeholder, placeholder2 }))
-            {
-                l.Anchor = AnchorStyles.Left;
-                l.MinimumSize = new Size(labelWidth, 0);
-                l.Margin = new Padding(0, 0, S(16), 0);
-            }
-
             // Zeile 1: Zielordner
             PrepareButton(btnTarget, false);
-            btnTarget.AccessibleName = "Zielordner auswählen";
-            txtTarget.AccessibleName = "Zielordner";
-            txtTarget.AccessibleDescription = "Laufwerk oder Ordner, in den gesichert wird, z. B. E:\\ oder \\\\Server\\Freigabe";
             txtTarget.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             txtTarget.Margin = new Padding(0, 0, S(8), 0);
             btnTarget.Anchor = AnchorStyles.Left;
@@ -318,8 +304,6 @@ namespace HubeSoft.Backup
             txtSub.Width = S(220);
             txtSub.Anchor = AnchorStyles.Left;
             txtSub.Margin = Padding.Empty;
-            txtSub.AccessibleName = "Sicherungsordner im Ziel";
-            txtSub.AccessibleDescription = lblSubHint.Text;
             lblSubHint.Anchor = AnchorStyles.Left;
             lblSubHint.Margin = new Padding(S(12), 0, 0, 0);
 
@@ -332,20 +316,14 @@ namespace HubeSoft.Backup
             chkDrive.Anchor = chkArchive.Anchor = AnchorStyles.Left;
             chkDrive.Margin = new Padding(0, 0, S(20), 0);
             chkArchive.Margin = Padding.Empty;
-            chkDrive.AccessibleDescription = "Legt im Ziel je Laufwerk einen Ordner an, z. B. Disk_C";
-            chkArchive.AccessibleDescription = "Kopiert zusätzlich Dateien mit gesetztem Archivbit und setzt es danach zurück";
             chkFolderTime.Anchor = AnchorStyles.Left;
             chkFolderTime.Margin = Padding.Empty;
-            chkFolderTime.AccessibleDescription = "Ordner im Ziel erhalten dieselbe Erstell- und Änderungszeit wie in der Quelle, statt der Zeit der Sicherung";
 
             // Zeile 5: Fehlergrenze
             numLimit.Width = S(110);
             numLimit.Anchor = AnchorStyles.Left;
             numLimit.Margin = Padding.Empty;
             numLimit.TextAlign = HorizontalAlignment.Right;
-            numLimit.AccessibleName = "Fehlergrenze";
-            numLimit.AccessibleDescription = lblLimitHint.Text;
-            if (numLimit.Controls.Count > 0) numLimit.Controls[0].AccessibleName = "Fehlergrenze erhöhen oder verringern";
             lblLimitHint.Anchor = AnchorStyles.Left;
             lblLimitHint.Margin = new Padding(S(12), 0, 0, 0);
 
@@ -354,9 +332,6 @@ namespace HubeSoft.Backup
             numRetries.Anchor = AnchorStyles.Left;
             numRetries.Margin = Padding.Empty;
             numRetries.TextAlign = HorizontalAlignment.Right;
-            numRetries.AccessibleName = "Wiederholungen bei Fehlern";
-            numRetries.AccessibleDescription = lblRetriesHint.Text;
-            if (numRetries.Controls.Count > 0) numRetries.Controls[0].AccessibleName = "Wiederholungen erhöhen oder verringern";
             lblRetriesHint.Anchor = AnchorStyles.Left;
             lblRetriesHint.Margin = new Padding(S(12), 0, 0, 0);
 
@@ -365,9 +340,6 @@ namespace HubeSoft.Backup
             numParallel.Anchor = AnchorStyles.Left;
             numParallel.Margin = Padding.Empty;
             numParallel.TextAlign = HorizontalAlignment.Right;
-            numParallel.AccessibleName = "Gleichzeitige Kopien";
-            numParallel.AccessibleDescription = lblParallelHint.Text;
-            if (numParallel.Controls.Count > 0) numParallel.Controls[0].AccessibleName = "Gleichzeitige Kopien erhöhen oder verringern";
             lblParallelHint.Anchor = AnchorStyles.Left;
             lblParallelHint.Margin = new Padding(S(12), 0, 0, 0);
 
@@ -382,11 +354,11 @@ namespace HubeSoft.Backup
                 SettingsRow(3, lblSub, txtSub, lblSubHint),
                 SettingsRow(3, lblMode, rbChanged, rbAll),
                 SettingsRow(3, lblOptions, chkDrive, chkArchive),
-                SettingsRow(2, placeholder2, chkFolderTime),
+                SettingsRow(2, lblPlaceholder2, chkFolderTime),
                 SettingsRow(3, lblLimit, numLimit, lblLimitHint),
                 SettingsRow(3, lblRetries, numRetries, lblRetriesHint),
                 SettingsRow(3, lblParallel, numParallel, lblParallelHint),
-                SettingsRow(1, placeholder, lblExample),
+                SettingsRow(1, lblPlaceholder, lblExample),
             };
             rows[rows.Length - 1].Margin = new Padding(0, S(6), 0, S(2));
             for (int i = 0; i < rows.Length; i++)
@@ -425,11 +397,9 @@ namespace HubeSoft.Backup
             lblFile.Height = lineH + S(2);
             lblFile.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             lblFile.Margin = new Padding(S(2), 0, S(24), S(6));
-            lblFile.AccessibleName = "Aktuelle Datei";
             progress.Height = S(8);
             progress.Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top;
             progress.Margin = new Padding(S(2), 0, S(24), 0);
-            progress.AccessibleName = "Fortschritt des Backups";
 
             PrepareButton(btnLog, false);
             btnLog.Anchor = AnchorStyles.Right;
@@ -461,7 +431,7 @@ namespace HubeSoft.Backup
         private void PrepareButton(Button b, bool primary)
         {
             b.AutoSize = true;
-            b.AutoSizeMode = AutoSizeMode.GrowOnly;
+            b.AutoSizeMode = AutoSizeMode.GrowAndShrink;   // schrumpft auch beim Sprachwechsel
             b.MinimumSize = primary ? new Size(S(210), S(44)) : new Size(0, S(34));
             b.Padding = new Padding(S(10), 0, S(10), 0);
             b.TextAlign = ContentAlignment.MiddleCenter;
@@ -469,6 +439,112 @@ namespace HubeSoft.Backup
             if (primary) b.Font = new Font(Font.FontFamily, Font.SizeInPoints + 1f, FontStyle.Bold);
             b.EnabledChanged += (s, e) => StyleButton(b, primary);
             b.Tag = primary;
+        }
+
+        // ------------------------------------------------------------------ Sprache
+
+        private void ApplyTexts()
+        {
+            menu.AccessibleName = T("Menuezeile");
+            mnuFile.Text = T("Menu_Datei");
+            mnuNew.Text = T("Menu_Neu");
+            mnuOpen.Text = T("Menu_Oeffnen");
+            mnuSave.Text = T("Menu_Speichern");
+            mnuSaveAs.Text = T("Menu_SpeichernUnter");
+            mnuShortcut.Text = T("Menu_Verknuepfung");
+            mnuLogFolder.Text = T("Menu_Protokollordner");
+            mnuExit.Text = T("Menu_Beenden");
+            mnuTheme.Text = T("Menu_Darstellung");
+            foreach (ToolStripMenuItem item in new[] { mnuSystem, mnuLight, mnuDark })
+                item.Text = DesignTexte.T("Darstellung_" + (ThemeMode)item.Tag);
+            mnuLanguage.TexteSetzen();
+            mnuHelp.Text = T("Menu_Hilfe");
+            mnuCmdLine.Text = T("Menu_Befehlszeile");
+            mnuWebsite.Text = T("Menu_Webseite");
+            mnuAbout.Text = F("Menu_Ueber", AppInfo.Name);
+
+            lblListTitle.Text = T("Karte_Quellen");
+            btnAddFolder.Text = T("Knopf_Ordner");
+            btnAddFiles.Text = T("Knopf_Dateien");
+            btnRemove.Text = T("Knopf_Entfernen");
+            list.Columns[0].Text = T("Spalte_Pfad");
+            list.Columns[1].Text = T("Spalte_Art");
+            list.Columns[2].Text = T("Spalte_Ergebnis");
+            list.AccessibleName = T("Karte_Quellen");
+            list.AccessibleDescription = T("Liste_Info");
+            foreach (ListViewItem item in list.Items)
+            {
+                var entry = (Entry)item.Tag;
+                item.SubItems[1].Text = entry.Art;
+                SetResult(item, entry.Result, entry.Kind);
+            }
+            list.Invalidate();
+            dropZone.MainText = T("Ablage_Haupt");
+            dropZone.SubText = T("Ablage_Unter");
+            dropZone.AccessibleName = T("Ablage_Name");
+            dropZone.Invalidate();
+
+            lblTarget.Text = T("Feld_Ziel");
+            btnTarget.Text = T("Knopf_Durchsuchen");
+            btnTarget.AccessibleName = T("Name_ZielWaehlen");
+            txtTarget.AccessibleName = T("Name_Ziel");
+            txtTarget.AccessibleDescription = T("Info_Ziel");
+            lblSub.Text = T("Feld_Unterordner");
+            lblSubHint.Text = T("Hinweis_Unterordner");
+            txtSub.AccessibleName = T("Name_Unterordner");
+            txtSub.AccessibleDescription = lblSubHint.Text;
+            lblMode.Text = T("Feld_Kopieren");
+            rbChanged.Text = T("Wahl_Geaenderte");
+            rbAll.Text = T("Wahl_Alle");
+            lblOptions.Text = T("Feld_Optionen");
+            chkDrive.Text = T("Option_Laufwerk");
+            chkDrive.AccessibleDescription = T("Info_Laufwerk");
+            chkArchive.Text = T("Option_Archivbit");
+            chkArchive.AccessibleDescription = T("Info_Archivbit");
+            chkFolderTime.Text = T("Option_Ordnerzeit");
+            chkFolderTime.AccessibleDescription = T("Info_Ordnerzeit");
+            lblLimit.Text = T("Feld_Fehlergrenze");
+            lblLimitHint.Text = T("Hinweis_Fehlergrenze");
+            NameNumber(numLimit, "Name_Fehlergrenze", "Name_FehlergrenzePfeile", lblLimitHint.Text);
+            lblRetries.Text = T("Feld_Wiederholungen");
+            lblRetriesHint.Text = T("Hinweis_Wiederholungen");
+            NameNumber(numRetries, "Name_Wiederholungen", "Name_WiederholungenPfeile", lblRetriesHint.Text);
+            lblParallel.Text = T("Feld_Parallel");
+            lblParallelHint.Text = T("Hinweis_Parallel");
+            NameNumber(numParallel, "Name_Parallel", "Name_ParallelPfeile", lblParallelHint.Text);
+            AlignLabels();
+
+            lblFile.AccessibleName = T("Name_AktuelleDatei");
+            progress.AccessibleName = T("Name_Fortschritt");
+            btnLog.Text = T("Knopf_Protokoll");
+            btnStart.Text = T(Running ? "Knopf_Abbrechen" : "Knopf_Starten");
+            btnStart.AccessibleName = T(Running ? "Name_Abbrechen" : "Name_Starten");
+
+            UpdateTitle();
+            UpdateExample();
+            UpdateUi();
+            if (statusText != null) lblStatus.Text = statusText();
+            if (fileText != null) lblFile.Text = fileText();
+        }
+
+        private static void NameNumber(NumericUpDown box, string name, string arrows, string description)
+        {
+            box.AccessibleName = T(name);
+            box.AccessibleDescription = description;
+            if (box.Controls.Count > 0) box.Controls[0].AccessibleName = T(arrows);
+        }
+
+        /// <summary>Gibt allen Bezeichnungen dieselbe Breite, damit die Eingaben an einer Kante beginnen.</summary>
+        private void AlignLabels()
+        {
+            var labels = new[] { lblTarget, lblSub, lblMode, lblOptions, lblLimit, lblRetries, lblParallel };
+            int width = labels.Max(l => TextRenderer.MeasureText(l.Text.Replace("&", ""), Font).Width);
+            foreach (Label l in labels.Concat(new[] { lblPlaceholder, lblPlaceholder2 }))
+            {
+                l.Anchor = AnchorStyles.Left;
+                l.MinimumSize = new Size(width, 0);
+                l.Margin = new Padding(0, 0, S(16), 0);
+            }
         }
 
         private static Icon LoadAppIcon(int size)
@@ -521,7 +597,7 @@ namespace HubeSoft.Backup
 
             btnTarget.Click += (s, e) =>
             {
-                using (var dlg = new FolderBrowserDialog { Description = "Zielordner für das Backup wählen", ShowNewFolderButton = true })
+                using (var dlg = new FolderBrowserDialog { Description = T("Dialog_Ziel"), ShowNewFolderButton = true })
                 {
                     if (Directory.Exists(txtTarget.Text)) dlg.SelectedPath = txtTarget.Text;
                     if (dlg.ShowDialog(this) == DialogResult.OK) txtTarget.Text = dlg.SelectedPath;
@@ -563,9 +639,17 @@ namespace HubeSoft.Backup
                 };
             }
             mnuCmdLine.Click += (s, e) =>
-                MessageBox.Show(this, Program.HelpText, "Kommandozeile und Aufgabenplanung", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(this, Program.HelpText, T("Befehlszeile_Titel"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             mnuWebsite.Click += (s, e) => OpenWebsite();
             mnuAbout.Click += (s, e) => ShowAbout();
+
+            mnuLanguage.Geaendert += (s, ev) =>
+            {
+                Settings.SaveLanguage(Sprache.Wahl);
+                ApplyTexts();
+                ApplyTheme();
+                header.Invalidate();
+            };
 
             // Fenster-Designs (Bildlaufleisten) lassen sich erst setzen, wenn das jeweilige
             // Steuerelement erzeugt ist – das geschieht nach dem Hauptfenster.
@@ -604,7 +688,7 @@ namespace HubeSoft.Backup
                 catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
                 {
                     if (auto) { ExitCode = Program.ExitJobMissing; Close(); return; }
-                    MessageBox.Show(this, $"Der Auftrag „{path}“ kann nicht gelesen werden:\n{ex.Message}", AppInfo.Name,
+                    MessageBox.Show(this, F("Auftrag_NichtLesen", path, ex.Message), AppInfo.Name,
                         MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
@@ -658,7 +742,7 @@ namespace HubeSoft.Backup
             {
                 item.Checked = (ThemeMode)item.Tag == themeMode;
                 item.Enabled = !p.IsHighContrast;
-                item.ToolTipText = p.IsHighContrast ? "Das Windows-Kontrastdesign ist aktiv und hat Vorrang." : null;
+                item.ToolTipText = p.IsHighContrast ? T("Kontrast_Hinweis") : null;
             }
 
             header.Palette = p;
@@ -843,8 +927,10 @@ namespace HubeSoft.Backup
                 dirty = false;
                 lastLog = null;
                 progress.Value = 0;
+                statusText = fileText = null;
                 lblStatus.Text = "";
                 lblFile.Text = "";
+                toolTip.SetToolTip(lblFile, "");
             }
             finally { loading = false; }
             // beim nächsten Start ohne Parameter wieder diesen Auftrag öffnen (nicht bei Läufen der Aufgabenplanung)
@@ -877,8 +963,8 @@ namespace HubeSoft.Backup
             if (Running || !ConfirmDiscard()) return;
             using (var dlg = new OpenFileDialog
             {
-                Title = "Backup-Auftrag öffnen",
-                Filter = "Backup-Aufträge (*.bu)|*.bu|Alle Dateien (*.*)|*.*",
+                Title = T("Dialog_Oeffnen"),
+                Filter = T("Auftrag_Filter"),
                 InitialDirectory = jobPath != null ? Path.GetDirectoryName(jobPath) : AppInfo.DataFolder,
             })
             {
@@ -886,7 +972,7 @@ namespace HubeSoft.Backup
                 try { LoadJob(dlg.FileName, BackupJob.Load(dlg.FileName)); }
                 catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
                 {
-                    MessageBox.Show(this, $"Der Auftrag kann nicht gelesen werden:\n{ex.Message}", AppInfo.Name,
+                    MessageBox.Show(this, F("Auftrag_NichtLesen", Path.GetFileName(dlg.FileName), ex.Message), AppInfo.Name,
                         MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
@@ -901,11 +987,11 @@ namespace HubeSoft.Backup
                 Directory.CreateDirectory(AppInfo.DataFolder);
                 using (var dlg = new SaveFileDialog
                 {
-                    Title = "Backup-Auftrag speichern",
-                    Filter = "Backup-Aufträge (*.bu)|*.bu",
+                    Title = T("Dialog_Speichern"),
+                    Filter = T("Auftrag_FilterSpeichern"),
                     DefaultExt = "bu",
                     InitialDirectory = path != null ? Path.GetDirectoryName(path) : AppInfo.DataFolder,
-                    FileName = path != null ? Path.GetFileName(path) : "Auftrag.bu",
+                    FileName = path != null ? Path.GetFileName(path) : T("Datei_Vorschlag"),
                 })
                 {
                     if (dlg.ShowDialog(this) != DialogResult.OK) return false;
@@ -923,7 +1009,7 @@ namespace HubeSoft.Backup
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
-                MessageBox.Show(this, $"Der Auftrag kann nicht gespeichert werden:\n{ex.Message}", AppInfo.Name,
+                MessageBox.Show(this, F("Auftrag_NichtSpeichern", ex.Message), AppInfo.Name,
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
@@ -933,13 +1019,13 @@ namespace HubeSoft.Backup
         private bool ConfirmDiscard()
         {
             if (!dirty) return true;
-            DialogResult r = MessageBox.Show(this, $"Die Änderungen am Auftrag „{JobName}“ speichern?", AppInfo.Name,
+            DialogResult r = MessageBox.Show(this, F("Frage_Aenderungen", JobName), AppInfo.Name,
                 MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
             if (r == DialogResult.Cancel) return false;
             return r == DialogResult.No || SaveJob(false);
         }
 
-        private string JobName => jobPath != null ? Path.GetFileName(jobPath) : "Neuer Auftrag";
+        private string JobName => jobPath != null ? Path.GetFileName(jobPath) : T("Auftrag_Neu");
 
         private void MarkDirty()
         {
@@ -950,10 +1036,10 @@ namespace HubeSoft.Backup
 
         private void UpdateTitle()
         {
-            string name = JobName + (dirty ? " (geändert)" : "");
+            string name = dirty ? F("Auftrag_Geaendert", JobName) : JobName;
             Text = $"{name} – {AppInfo.Name}";
-            header.Subtitle = "Dateien und Ordner sichern  ·  Auftrag: " + name;
-            header.AccessibleName = $"{AppInfo.Name} – Dateien und Ordner sichern. Auftrag: {name}";
+            header.Subtitle = F("Kopf_Untertitel", name);
+            header.AccessibleName = F("Kopf_Name", AppInfo.Name, name);
             header.Invalidate();
         }
 
@@ -964,11 +1050,11 @@ namespace HubeSoft.Backup
             string text = "";
             if (job.Target.Length > 0)
             {
-                string sample = job.Sources.Count > 0 ? job.Sources[0].Path : @"C:\Daten";
-                try { text = $"Beispiel: {sample}  →  {job.MapToTarget(sample)}"; }
+                string sample = job.Sources.Count > 0 ? job.Sources[0].Path : T("Beispiel_Quelle");
+                try { text = F("Beispiel", sample, job.MapToTarget(sample)); }
                 catch (Exception ex) when (ex is ArgumentException || ex is NotSupportedException || ex is PathTooLongException)
                 {
-                    text = "Der Zielordner enthält ungültige Zeichen.";
+                    text = T("Beispiel_Ungueltig");
                 }
             }
             lblExample.Text = text;
@@ -981,7 +1067,7 @@ namespace HubeSoft.Backup
         private void ChooseFolder()
         {
             if (Running) return;
-            using (var dlg = new FolderBrowserDialog { Description = "Ordner zum Sichern wählen (samt Unterordnern)", ShowNewFolderButton = false })
+            using (var dlg = new FolderBrowserDialog { Description = T("Dialog_Quellordner"), ShowNewFolderButton = false })
             {
                 if (dlg.ShowDialog(this) == DialogResult.OK) AddPaths(new[] { dlg.SelectedPath });
             }
@@ -990,7 +1076,7 @@ namespace HubeSoft.Backup
         private void ChooseFiles()
         {
             if (Running) return;
-            using (var dlg = new OpenFileDialog { Title = "Einzelne Dateien zum Sichern wählen", Filter = "Alle Dateien (*.*)|*.*", Multiselect = true })
+            using (var dlg = new OpenFileDialog { Title = T("Dialog_Quelldateien"), Filter = T("Alle_Dateien"), Multiselect = true })
             {
                 if (dlg.ShowDialog(this) == DialogResult.OK) AddPaths(dlg.FileNames);
             }
@@ -1027,14 +1113,15 @@ namespace HubeSoft.Backup
             list.EndUpdate();
             if (added > 0) { MarkDirty(); UpdateExample(); }
             UpdateUi();
-            SetStatus(added == 0 ? "Keine neuen Quellen – bereits in der Liste."
-                : added == 1 ? "1 Quelle hinzugefügt." : $"{added} Quellen hinzugefügt.", announce: true);
+            SetStatus(() => added == 0 ? T("Status_KeineNeuen")
+                : added == 1 ? T("Status_EineHinzu") : F("Status_Hinzu", added), announce: true);
         }
 
         private ListViewItem AddSourceItem(BackupSource src)
         {
-            var item = new ListViewItem(src.Path) { Tag = new Entry(src), ToolTipText = src.Path };
-            item.SubItems.Add(src.IsFolder ? "Ordner mit Unterordnern" : "einzelne Datei");
+            var entry = new Entry(src);
+            var item = new ListViewItem(src.Path) { Tag = entry, ToolTipText = src.Path };
+            item.SubItems.Add(entry.Art);
             item.SubItems.Add("");
             list.Items.Add(item);
             return item;
@@ -1054,12 +1141,15 @@ namespace HubeSoft.Backup
             MarkDirty();
             UpdateExample();
             UpdateUi();
-            SetStatus(n == 1 ? "1 Quelle entfernt." : $"{n} Quellen entfernt.", announce: true);
+            SetStatus(() => n == 1 ? T("Status_EineEntfernt") : F("Status_Entfernt", n), announce: true);
         }
 
-        private void SetResult(ListViewItem item, string text, StatusKind kind)
+        private void SetResult(ListViewItem item, Func<string> result, StatusKind kind)
         {
-            ((Entry)item.Tag).Kind = kind;
+            var entry = (Entry)item.Tag;
+            entry.Kind = kind;
+            entry.Result = result;
+            string text = result();
             item.SubItems[2].Text = text;
             item.ToolTipText = item.Text + (text.Length > 0 ? " – " + text : "");
             list.Invalidate(item.Bounds);
@@ -1071,18 +1161,20 @@ namespace HubeSoft.Backup
             bool empty = n == 0;
             dropZone.Visible = empty;
             list.Visible = !empty;
-            lblCount.Text = empty ? "" : (n == 1 ? "1 Eintrag" : $"{n} Einträge");
+            lblCount.Text = empty ? "" : (n == 1 ? T("Ein_Eintrag") : F("Anzahl_Eintraege", n));
             btnRemove.Enabled = !Running && list.SelectedItems.Count > 0;
             btnStart.Enabled = Running ? !cts.IsCancellationRequested : !empty;
             btnLog.Enabled = !Running && lastLog != null;
             if (!Running && string.IsNullOrEmpty(lblStatus.Text))
-                lblStatus.Text = empty ? "Bereit – bitte Ordner oder Dateien hinzufügen." : "Bereit.";
+                SetStatus(() => T(list.Items.Count == 0 ? "Status_BereitLeer" : "Status_Bereit"), announce: false);
             if (!empty) FitLastColumn();
         }
 
         /// <summary>Statuszeile setzen; wichtige Meldungen werden zusätzlich Screenreadern angesagt.</summary>
-        private void SetStatus(string text, bool announce)
+        private void SetStatus(Func<string> source, bool announce)
         {
+            statusText = source;
+            string text = source();
             lblStatus.Text = text;
             if (announce && lblStatus.IsHandleCreated)
             {
@@ -1100,12 +1192,12 @@ namespace HubeSoft.Backup
             foreach (Control c in new Control[] { btnAddFolder, btnAddFiles, txtTarget, btnTarget, txtSub,
                          rbChanged, rbAll, chkDrive, chkArchive, chkFolderTime, numLimit, numRetries, numParallel })
                 c.Enabled = on;
-            foreach (ToolStripMenuItem m in new[] { mnuNew, mnuOpen, mnuSave, mnuSaveAs, mnuShortcut })
-                m.Enabled = on;
+            foreach (ToolStripMenuItem m in new ToolStripMenuItem[] { mnuNew, mnuOpen, mnuSave, mnuSaveAs, mnuShortcut, mnuLanguage })
+                m.Enabled = on;   // während eines Laufs bleibt auch die Sprache
             dropZone.Enabled = on;
             list.AllowDrop = on;
-            btnStart.Text = on ? StartText : CancelText;
-            btnStart.AccessibleName = on ? "Backup starten" : "Backup abbrechen";
+            btnStart.Text = T(on ? "Knopf_Starten" : "Knopf_Abbrechen");
+            btnStart.AccessibleName = T(on ? "Name_Starten" : "Name_Abbrechen");
             UpdateUi();
         }
 
@@ -1117,13 +1209,13 @@ namespace HubeSoft.Backup
             {
                 cts.Cancel();
                 btnStart.Enabled = false;
-                SetStatus("Wird abgebrochen …", announce: true);
+                SetStatus(() => T("Status_Abbruch"), announce: true);
                 return;
             }
 
             BackupJob job = ReadJob();
-            string problem = job.Sources.Count == 0 ? "Bitte mindestens einen Ordner oder eine Datei als Quelle hinzufügen."
-                : job.Target.Length == 0 ? "Bitte einen Zielordner angeben."
+            string problem = job.Sources.Count == 0 ? T("Frage_Quelle")
+                : job.Target.Length == 0 ? T("Frage_Ziel")
                 : null;
             if (problem != null)
             {
@@ -1134,13 +1226,15 @@ namespace HubeSoft.Backup
             // Geänderten Auftrag vor dem Lauf sichern (wie HS-Backup 1.x); neue Aufträge bleiben ungespeichert
             if (dirty && jobPath != null && !SaveJob(false)) return;
 
-            foreach (ListViewItem i in list.Items) SetResult(i, "wartet", StatusKind.Ready);
+            foreach (ListViewItem i in list.Items) SetResult(i, () => T("Status_Wartet"), StatusKind.Ready);
             cts = new CancellationTokenSource();
             SetEditable(false);
             progress.Maximum = 1000;
             progress.Value = 0;
+            fileText = null;
             lblFile.Text = "";
-            SetStatus("Backup läuft – Dateien werden gezählt …", announce: true);
+            toolTip.SetToolTip(lblFile, "");
+            SetStatus(() => T("Status_Zaehlt"), announce: true);
 
             int currentSource = -1;
             var reporter = new Progress<BackupProgress>(p =>
@@ -1148,12 +1242,12 @@ namespace HubeSoft.Backup
                 if (!Running) return;
                 if (p.Phase == BackupPhase.Zaehlen)
                 {
-                    lblStatus.Text = $"Dateien werden gezählt … {p.Total.ToString("N0", De)}";
+                    lblStatus.Text = F("Fortschritt_Zaehlen", BackupLog.N(p.Total));
                     return;
                 }
                 if (p.Phase == BackupPhase.Ordnerzeit)
                 {
-                    lblStatus.Text = $"Datum der Ordner wird übernommen … {p.FoldersDone.ToString("N0", De)} von {p.FoldersTotal.ToString("N0", De)} Ordnern";
+                    lblStatus.Text = F("Fortschritt_Ordnerzeit", BackupLog.N(p.FoldersDone), BackupLog.N(p.FoldersTotal));
                     lblFile.Text = p.CurrentFile;
                     return;
                 }
@@ -1161,11 +1255,10 @@ namespace HubeSoft.Backup
                 if (p.SourceIndex != currentSource && p.SourceIndex < list.Items.Count)
                 {
                     currentSource = p.SourceIndex;
-                    SetResult(list.Items[currentSource], "wird gesichert …", StatusKind.Busy);
+                    SetResult(list.Items[currentSource], () => T("Status_Gesichert"), StatusKind.Busy);
                     list.Items[currentSource].EnsureVisible();
                 }
-                lblStatus.Text = $"{p.Checked.ToString("N0", De)} von {p.Total.ToString("N0", De)} Dateien geprüft · " +
-                                 $"{p.Copied.ToString("N0", De)} kopiert · {p.Errors.ToString("N0", De)} Fehler";
+                lblStatus.Text = F("Fortschritt_Kopieren", BackupLog.N(p.Checked), BackupLog.N(p.Total), BackupLog.N(p.Copied), BackupLog.N(p.Errors));
                 lblFile.Text = p.CurrentFile;
                 progress.Value = p.Total > 0 ? (int)Math.Min(1000, p.Checked * 1000 / p.Total) : 0;
             });
@@ -1199,22 +1292,24 @@ namespace HubeSoft.Backup
                 SourceResult s = r.Sources[i];
                 if (!s.Done && s.Checked == 0 && s.Errors == 0)
                 {
-                    SetResult(list.Items[i], r.FatalError != null ? "nicht ausgeführt" : "nicht bearbeitet", StatusKind.Canceled);
+                    string state = r.FatalError != null ? "Zeile_NichtAusgefuehrt" : "Zeile_NichtBearbeitet";
+                    SetResult(list.Items[i], () => T(state), StatusKind.Canceled);
                     continue;
                 }
-                string text = $"{s.Copied.ToString("N0", De)} von {s.Checked.ToString("N0", De)} kopiert";
-                if (s.Errors > 0) text += $", {s.Errors.ToString("N0", De)} Fehler";
-                if (!s.Done) text += " – abgebrochen";
-                SetResult(list.Items[i], text, s.Errors > 0 ? StatusKind.Error : s.Done ? StatusKind.Ok : StatusKind.Canceled);
+                SetResult(list.Items[i], () =>
+                {
+                    string text = F("Zeile_Kopiert", BackupLog.N(s.Copied), BackupLog.N(s.Checked));
+                    if (s.Errors > 0) text += F("Zeile_Fehler", BackupLog.N(s.Errors));
+                    if (!s.Done) text += T("Zeile_Abgebrochen");
+                    return text;
+                }, s.Errors > 0 ? StatusKind.Error : s.Done ? StatusKind.Ok : StatusKind.Canceled);
             }
             progress.Value = r.Success ? 1000 : progress.Value;
-            lblFile.Text = lastLog != null
-                ? "Das Protokoll wurde gespeichert – „Protokoll anzeigen“ öffnet es."
-                : "Das Protokoll konnte nicht geschrieben werden.";
+            string log = lastLog;
+            fileText = () => T(log != null ? "Protokoll_Gespeichert" : "Protokoll_Fehlt");
+            lblFile.Text = fileText();
             toolTip.SetToolTip(lblFile, lastLog ?? "");
-            string summary = BackupLog.Summary(r);
-            if (r.ErrorCount > 0) summary += " Details im Protokoll.";
-            SetStatus(summary, announce: true);
+            SetStatus(() => r.ErrorCount > 0 ? F("Details_Protokoll", BackupLog.Summary(r)) : BackupLog.Summary(r), announce: true);
         }
 
         // ------------------------------------------------------------------ Verknüpfung, Über
@@ -1235,27 +1330,21 @@ namespace HubeSoft.Backup
                 link.Arguments = $"\"{jobPath}\"";
                 link.WorkingDirectory = Path.GetDirectoryName(exe);
                 link.IconLocation = exe + ",0";
-                link.Description = $"Backup-Auftrag {Path.GetFileName(jobPath)} ausführen";
+                link.Description = F("Verknuepfung_Info", Path.GetFileName(jobPath));
                 link.Save();
-                SetStatus($"Verknüpfung „{name}“ auf dem Desktop erstellt.", announce: true);
+                SetStatus(() => F("Verknuepfung_Erstellt", name), announce: true);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, $"Die Verknüpfung kann nicht erstellt werden:\n{ex.Message}", AppInfo.Name,
+                MessageBox.Show(this, F("Verknuepfung_Fehler", ex.Message), AppInfo.Name,
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
         private void ShowAbout()
         {
-            string text =
-                $"{AppInfo.Name}  Version {AppInfo.Version} (64 Bit)\n" +
-                "Sichert Dateien und Ordner anhand von Backup-Aufträgen.\n\n" +
-                $"{AppInfo.Copyright}\n" +
-                "Lizenztext: siehe LICENSE.txt.\n\n" +
-                $"Webseite: {AppInfo.Website}\n\n" +
-                "Webseite jetzt im Browser öffnen?";
-            if (MessageBox.Show(this, text, "Über " + AppInfo.Name, MessageBoxButtons.YesNo, MessageBoxIcon.Information,
+            string text = F("Ueber_Text", AppInfo.Name, AppInfo.Version, AppInfo.Copyright, AppInfo.Website);
+            if (MessageBox.Show(this, text, F("Ueber_Titel", AppInfo.Name), MessageBoxButtons.YesNo, MessageBoxIcon.Information,
                     MessageBoxDefaultButton.Button2) == DialogResult.Yes)
                 OpenWebsite();
         }
@@ -1266,7 +1355,7 @@ namespace HubeSoft.Backup
             try { Process.Start(AppInfo.Website); }
             catch (Exception ex)
             {
-                MessageBox.Show(this, $"Der Browser kann nicht geöffnet werden:\n{ex.Message}\n\nAdresse: {AppInfo.Website}",
+                MessageBox.Show(this, F("Fehler_Browser", ex.Message, AppInfo.Website),
                     AppInfo.Name, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }

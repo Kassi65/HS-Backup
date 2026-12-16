@@ -1,6 +1,7 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using static HubeSoft.Backup.Texte;
 
 namespace HubeSoft.Backup
 {
@@ -8,48 +9,14 @@ namespace HubeSoft.Backup
     /// Befehlszeile von HS-Backup-cli.exe auswerten (ohne Konsolenzugriff, damit testbar):
     /// <code>
     /// HS-Backup-cli.exe Auftrag.bu [Optionen]
-    /// HS-Backup-cli.exe /quelle Pfad [/quelle Pfad …] /ziel Ordner [Optionen]
+    /// HS-Backup-cli.exe /source Pfad [/source Pfad …] /target Ordner [Optionen]
     /// </code>
     /// Parameter ergänzen bzw. überschreiben die Werte einer angegebenen .bu-Datei.
     /// </summary>
     public sealed class CliOptions
     {
-        public const string Usage =
-            "Aufruf:\r\n" +
-            "  HS-Backup-cli.exe Auftrag.bu [Optionen]\r\n" +
-            "  HS-Backup-cli.exe /quelle <Pfad> [/quelle <Pfad> ...] /ziel <Ordner> [Optionen]\r\n" +
-            "\r\n" +
-            "  Auftrag.bu            Backup-Auftrag (wie in HS-Backup gespeichert); ohne Pfad\r\n" +
-            "                        wird er auch im Datenordner und neben der exe gesucht.\r\n" +
-            "  /quelle <Pfad>        Ordner (samt Unterordnern) oder Datei; mehrfach möglich.\r\n" +
-            "  /ziel <Ordner>        Zielordner (Laufwerk, Ordner oder \\\\Server\\Freigabe).\r\n" +
-            "\r\n" +
-            "Optionen (ergänzen bzw. überschreiben die Angaben im Auftrag):\r\n" +
-            "  /ordner <Name>        Sicherungsordner im Ziel.\r\n" +
-            "  /alle                 alle Dateien kopieren (Standard: nur geänderte und neue).\r\n" +
-            "  /geaendert            nur geänderte und neue Dateien kopieren.\r\n" +
-            "  /laufwerksordner      im Ziel je Laufwerk ein Ordner (Disk_C ...).\r\n" +
-            "  /archivbit            Archivbit auswerten und danach zurücksetzen.\r\n" +
-            "  /ordnerzeit           Datum der Ordner (erstellt, geändert) aus der Quelle\r\n" +
-            "                        übernehmen (Standard).\r\n" +
-            "  /keineordnerzeit      Datum der Ordner nicht übernehmen.\r\n" +
-            "  /fehlergrenze <n>     Abbruch nach mehr als n Fehlern (Standard 1000).\r\n" +
-            "  /wiederholungen <n>   erneute Versuche je Datei nach einem Fehler, 0-100\r\n" +
-            "                        (Standard 1).\r\n" +
-            "  /parallel <n>         so viele Dateien gleichzeitig kopieren, 1-32 (Standard 4;\r\n" +
-            "                        1 für eine klassische Festplatte).\r\n" +
-            "  /speichern <Datei.bu> Auftrag als .bu-Datei speichern, ohne das Backup zu starten.\r\n" +
-            "  /ruhig                keine Fortschrittsanzeige, nur das Ergebnis.\r\n" +
-            "  /?                    diese Hilfe.\r\n" +
-            "\r\n" +
-            "Schalter dürfen mit / oder - beginnen. Pfade mit Leerzeichen in \"...\" setzen.\r\n" +
-            "Ein Ordner wird erkannt, wenn er existiert oder der Pfad auf \\ endet.\r\n" +
-            "\r\n" +
-            "Exitcodes: 0 = fehlerfrei, 1 = mit Fehlern, 2 = abgebrochen (Strg+C),\r\n" +
-            "           3 = Auftrag oder Parameter ungültig, 4 = Auftrag läuft bereits.\r\n" +
-            "\r\n" +
-            "Beispiel:\r\n" +
-            "  HS-Backup-cli.exe /quelle \"C:\\Daten\" /quelle C:\\Mail\\post.pst /ziel E:\\ /ordner Sicherung\r\n";
+        /// <summary>Hilfetext von HS-Backup-cli.exe /? in der aktiven Sprache.</summary>
+        public static string Usage => T("Cli_Hilfe").Replace("\r\n", "\n").TrimEnd().Replace("\n", "\r\n") + "\r\n";
 
         private CliOptions() { }
 
@@ -102,7 +69,7 @@ namespace HubeSoft.Backup
                 {
                     if (a == "?") { Help = true; continue; }
                     if (jobArg != null)
-                        throw new CliException($"Unerwarteter Parameter \"{a}\" - es kann nur ein Auftrag angegeben werden (Quellen mit /quelle).");
+                        throw new CliException(F("Cli_Unerwartet", a));
                     jobArg = a;
                     continue;
                 }
@@ -110,38 +77,39 @@ namespace HubeSoft.Backup
                 string name = a.Substring(1).ToLowerInvariant();
                 switch (name)
                 {
-                    case "?": case "h": case "hilfe": case "help":
+                    // englische Schalter; die deutschen Namen früherer Versionen gelten weiter
+                    case "?": case "h": case "help": case "hilfe":
                         Help = true; break;
-                    case "quelle": case "q":
+                    case "source": case "quelle": case "q":
                         sources.Add(Value(args, ref i, a)); break;
-                    case "ziel": case "z":
+                    case "target": case "ziel": case "z":
                         target = Value(args, ref i, a); break;
-                    case "ordner":
+                    case "folder": case "ordner":
                         folder = Value(args, ref i, a); break;
-                    case "alle":
+                    case "all": case "alle":
                         mode = CopyMode.Alle; break;
-                    case "geaendert": case "geändert":
+                    case "changed": case "geaendert": case "geändert":
                         mode = CopyMode.NurGeaenderte; break;
-                    case "laufwerksordner":
+                    case "drivefolders": case "laufwerksordner":
                         driveFolders = true; break;
-                    case "archivbit":
+                    case "archivebit": case "archivbit":
                         archiveBit = true; break;
-                    case "ordnerzeit":
+                    case "foldertime": case "ordnerzeit":
                         folderTime = true; break;
-                    case "keineordnerzeit":
+                    case "nofoldertime": case "keineordnerzeit":
                         folderTime = false; break;
-                    case "fehlergrenze":
+                    case "errorlimit": case "fehlergrenze":
                         errorLimit = Number(Value(args, ref i, a), a, 1, int.MaxValue); break;
-                    case "wiederholungen":
+                    case "retries": case "retry": case "wiederholungen":
                         retries = Number(Value(args, ref i, a), a, 0, BackupJob.MaxRetries); break;
                     case "parallel":
                         parallel = Number(Value(args, ref i, a), a, 1, BackupJob.MaxParallel); break;
-                    case "speichern":
+                    case "save": case "speichern":
                         save = Value(args, ref i, a); break;
-                    case "ruhig": case "quiet":
+                    case "silent": case "ruhig": case "quiet":
                         Quiet = true; break;
                     default:
-                        throw new CliException($"Unbekannter Schalter \"{a}\".");
+                        throw new CliException(F("Cli_Unbekannt", a));
                 }
             }
             if (Help) return;
@@ -149,11 +117,11 @@ namespace HubeSoft.Backup
             if (jobArg != null)
             {
                 JobPath = resolveJob(jobArg);
-                if (JobPath == null) throw new CliException($"Der Auftrag \"{jobArg}\" wurde nicht gefunden.");
+                if (JobPath == null) throw new CliException(F("Cli_NichtGefunden", jobArg));
                 try { Job = BackupJob.Load(JobPath); }
                 catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
                 {
-                    throw new CliException($"Der Auftrag \"{JobPath}\" kann nicht gelesen werden: {ex.Message}");
+                    throw new CliException(F("Cli_NichtLesbar", JobPath, ex.Message));
                 }
             }
 
@@ -176,15 +144,13 @@ namespace HubeSoft.Backup
             {
                 string p = save.Trim().Trim('"');
                 if (Path.GetExtension(p).Length == 0) p += ".bu";
-                SavePath = FullPath(p, "/speichern");
+                SavePath = FullPath(p, "/save");
             }
 
             if (Job.Sources.Count == 0)
-                throw new CliException(jobArg == null
-                    ? "Es ist weder ein Auftrag noch eine Quelle (/quelle) angegeben."
-                    : "Der Auftrag enthält keine Quellen.");
+                throw new CliException(T(jobArg == null ? "Cli_WederNoch" : "Cli_KeineQuellen"));
             if (Job.Target.Trim().Length == 0)
-                throw new CliException("Es ist kein Zielordner (/ziel) angegeben.");
+                throw new CliException(T("Cli_KeinZiel"));
         }
 
         /// <summary>Ordner, wenn der Pfad auf \ bzw. \*.* endet, ein Laufwerk ist oder als Ordner existiert.</summary>
@@ -195,7 +161,7 @@ namespace HubeSoft.Backup
             if (s.EndsWith("*.*")) { s = s.Substring(0, s.Length - 3); folder = true; }
             if (s.EndsWith("\\") || s.EndsWith("/")) folder = true;
             if (s.Length == 2 && s[1] == ':') { s += "\\"; folder = true; }
-            string full = FullPath(s, "/quelle");
+            string full = FullPath(s, "/source");
             if (!folder) folder = isDirectory(full);
             return new BackupSource(full, folder);
         }
@@ -205,16 +171,16 @@ namespace HubeSoft.Backup
         {
             string t = arg.Trim().Trim('"');
             if (t.Length == 2 && t[1] == ':') return t + "\\";
-            return FullPath(t, "/ziel");
+            return FullPath(t, "/target");
         }
 
         private static string FullPath(string path, string sw)
         {
-            if (path.Length == 0) throw new CliException($"Bei {sw} fehlt der Pfad.");
+            if (path.Length == 0) throw new CliException(F("Cli_PfadFehlt", sw));
             try { return Path.GetFullPath(path); }
             catch (Exception ex) when (ex is ArgumentException || ex is NotSupportedException || ex is PathTooLongException || ex is System.Security.SecurityException)
             {
-                throw new CliException($"Ungültiger Pfad bei {sw}: \"{path}\" ({ex.Message.Trim()})");
+                throw new CliException(F("Cli_PfadUngueltig", sw, path, ex.Message.Trim()));
             }
         }
 
@@ -224,7 +190,7 @@ namespace HubeSoft.Backup
         private static string Value(IList<string> args, ref int i, string sw)
         {
             if (i + 1 >= args.Count || string.IsNullOrWhiteSpace(args[i + 1]))
-                throw new CliException($"Nach {sw} fehlt der Wert.");
+                throw new CliException(F("Cli_WertFehlt", sw));
             return args[++i].Trim();
         }
 
@@ -232,8 +198,8 @@ namespace HubeSoft.Backup
         {
             if (!int.TryParse(value, out int n) || n < min || n > max)
                 throw new CliException(max == int.MaxValue
-                    ? $"{sw} erwartet eine ganze Zahl ab {min} (angegeben: \"{value}\")."
-                    : $"{sw} erwartet eine ganze Zahl von {min} bis {max} (angegeben: \"{value}\").");
+                    ? F("Cli_ZahlAb", sw, min, value)
+                    : F("Cli_ZahlVonBis", sw, min, max, value));
             return n;
         }
 

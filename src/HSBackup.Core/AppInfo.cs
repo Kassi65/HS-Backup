@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Reflection;
 
@@ -25,6 +25,27 @@ namespace HubeSoft.Backup
         /// <summary>%APPDATA%\HubeSoft\HS-Backup – Einstellungen und Standardauftrag.</summary>
         public static string DataFolder => Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "HubeSoft", Name);
+
+        /// <summary>Kurzbeschreibung in der aktiven Sprache.</summary>
+        public static string Description => Texte.T("App_Beschreibung");
+
+        /// <summary>Einstellungsdatei der Oberfläche (je Zeile „Schlüssel=Wert“).</summary>
+        public static string SettingsFile => Path.Combine(DataFolder, "einstellungen.ini");
+
+        /// <summary>Im Programm gewählte Sprache – gilt auch für die Befehlszeile; sonst „wie Windows“.</summary>
+        public static string SavedLanguage()
+        {
+            try
+            {
+                if (File.Exists(SettingsFile))
+                    foreach (string line in File.ReadAllLines(SettingsFile))
+                        if (line.StartsWith("Sprache=", StringComparison.OrdinalIgnoreCase))
+                            return line.Substring("Sprache=".Length).Trim();
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+            return HubeSoft.Design.Sprache.System;
+        }
 
         /// <summary>Auftrag, der ohne Kommandozeilenparameter geladen wird, wenn noch kein Auftrag zuletzt geöffnet war.</summary>
         public static string DefaultJobPath => Path.Combine(DataFolder, "default.bu");

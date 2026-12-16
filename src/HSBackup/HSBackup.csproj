@@ -7,8 +7,8 @@
     <AssemblyName>HS-Backup</AssemblyName>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <AssemblyTitle>HS-Backup – Dateien und Ordner sichern</AssemblyTitle>
-    <Description>Schnelles Backup: sichert Dateien und Ordner anhand von Backup-Aufträgen in ein Zielverzeichnis.</Description>
+    <AssemblyTitle>HS-Backup – back up files and folders</AssemblyTitle>
+    <Description>Fast backup: copies files and folders to a target directory using backup jobs.</Description>
   </PropertyGroup>
 
   <ItemGroup>
@@ -16,12 +16,16 @@
     <ProjectReference Include="..\HSBackup.Core\HSBackup.Core.csproj" />
     <!-- Programmsymbol zusätzlich als Ressource: für Kopfbereich und Fenster in passender Größe -->
     <EmbeddedResource Include="app.ico" LogicalName="HubeSoft.Backup.app.ico" />
+    <!-- Texte der Design-Bausteine: fester Ressourcenname, unabhängig vom Programm -->
+    <EmbeddedResource Update="Design\DesignTexte*.resx" LogicalName="HubeSoft.Design.%(Filename).resources" />
+    <!-- Sprache.cs übersetzt die Kernbibliothek -->
+    <Compile Remove="Design\Sprache.cs" />
   </ItemGroup>
 
   <!-- Lizenz und ReadMe neben die exe kopieren -->
   <ItemGroup>
     <None Include="..\..\LICENSE.txt" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="..\..\ReadMe.txt" Link="ReadMe.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\ReadMe*.txt" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

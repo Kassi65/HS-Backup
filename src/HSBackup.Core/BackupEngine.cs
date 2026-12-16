@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -9,6 +9,7 @@ using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
+using static HubeSoft.Backup.Texte;
 
 namespace HubeSoft.Backup
 {
@@ -59,7 +60,9 @@ namespace HubeSoft.Backup
         public bool Canceled { get; set; }
         public bool LimitReached { get; set; }
         /// <summary>Lauf konnte gar nicht beginnen (z. B. Ziellaufwerk fehlt).</summary>
-        public string FatalError { get; set; }
+        public string FatalError => FatalSource?.Invoke();
+        /// <summary>Als Funktion, damit die Meldung einem Sprachwechsel folgt.</summary>
+        internal Func<string> FatalSource { get; set; }
 
         public long Checked => Sources.Sum(s => s.Checked);
         public long Copied => Sources.Sum(s => s.Copied);
@@ -180,15 +183,15 @@ namespace HubeSoft.Backup
         /// <summary>Prüft den Auftrag und legt den Zielordner an.</summary>
         private bool Prepare()
         {
-            if (job.Target.Trim().Length == 0) { result.FatalError = "Es ist kein Zielordner angegeben."; return false; }
-            if (job.Sources.Count == 0) { result.FatalError = "Der Auftrag enthält keine Quellen."; return false; }
+            if (job.Target.Trim().Length == 0) { result.FatalSource = () => T("Err_KeinZiel"); return false; }
+            if (job.Sources.Count == 0) { result.FatalSource = () => T("Err_KeineQuellen"); return false; }
             try
             {
                 targetRoot = Path.GetFullPath(job.TargetRoot);
                 string drive = Path.GetPathRoot(targetRoot);
                 if (string.IsNullOrEmpty(drive) || !Directory.Exists(LongPath.Of(drive)))
                 {
-                    result.FatalError = $"Das Ziel „{drive}“ ist nicht erreichbar (Laufwerk nicht vorhanden oder Netzwerk getrennt).";
+                    result.FatalSource = () => F("Err_ZielFehlt", drive);
                     return false;
                 }
                 Directory.CreateDirectory(LongPath.Of(targetRoot));
@@ -196,7 +199,8 @@ namespace HubeSoft.Backup
             }
             catch (Exception ex) when (IsIoError(ex))
             {
-                result.FatalError = $"Der Zielordner „{job.TargetRoot}“ kann nicht angelegt werden: {ex.Message}";
+                string root = job.TargetRoot, message = ex.Message;
+                result.FatalSource = () => F("Err_ZielAnlegen", root, message);
                 return false;
             }
         }
@@ -251,24 +255,24 @@ namespace HubeSoft.Backup
             try { srcPath = Path.GetFullPath(source.Path); }
             catch (Exception ex) when (ex is ArgumentException || ex is NotSupportedException || ex is PathTooLongException)
             {
-                AddError(sr, source.Path, "Ungültiger Pfad: " + ex.Message);
+                AddError(sr, source.Path, F("Err_Pfad", ex.Message));
                 return;
             }
 
             if (!source.IsFolder)
             {
                 var fi = new FileInfo(LongPath.Of(srcPath));
-                if (!fi.Exists) { AddError(sr, srcPath, "Datei nicht gefunden."); return; }
+                if (!fi.Exists) { AddError(sr, srcPath, T("Err_DateiFehlt")); return; }
                 string dstDir = Path.GetDirectoryName(job.MapToTarget(srcPath));
                 Dictionary<string, FileInfo> existing;
                 try { existing = OpenTargetFolder(dstDir); }
-                catch (Exception ex) when (IsIoError(ex)) { AddError(sr, dstDir, "Zielordner kann nicht angelegt werden: " + ex.Message); return; }
+                catch (Exception ex) when (IsIoError(ex)) { AddError(sr, dstDir, F("Err_Ordner", ex.Message)); return; }
                 AddFolderAndParents(folders, Path.GetDirectoryName(srcPath));
                 pool.Run(CopyJob(sr, fi, srcPath, Path.Combine(dstDir, fi.Name), existing));
                 return;
             }
 
-            if (!Directory.Exists(LongPath.Of(srcPath))) { AddError(sr, srcPath, "Ordner nicht gefunden."); return; }
+            if (!Directory.Exists(LongPath.Of(srcPath))) { AddError(sr, srcPath, T("Err_OrdnerFehlt")); return; }
             bool first = true;
 
             foreach (Folder folder in WalkFolders(srcPath, (path, ex) => AddError(sr, path, ex.Message)))
@@ -278,7 +282,7 @@ namespace HubeSoft.Backup
                 try { existing = OpenTargetFolder(dstDir); }
                 catch (Exception ex) when (IsIoError(ex))
                 {
-                    AddError(sr, dstDir, "Zielordner kann nicht angelegt werden: " + ex.Message);
+                    AddError(sr, dstDir, F("Err_Ordner", ex.Message));
                     continue;
                 }
                 if (first) { AddFolderAndParents(folders, Path.GetDirectoryName(folder.Path)); first = false; }
@@ -525,7 +529,7 @@ namespace HubeSoft.Backup
                         if (stop.WaitHandle.WaitOne(RetryDelay)) stop.ThrowIfCancellationRequested();
                         continue;
                     }
-                    AddError(sr, srcPath, attempt > 0 ? $"{ex.Message.Trim()} (nach {attempt + 1} Versuchen)" : ex.Message);
+                    AddError(sr, srcPath, attempt > 0 ? F("Err_Versuche", ex.Message.Trim(), attempt + 1) : ex.Message);
                     break;
                 }
             }

@@ -1,0 +1,273 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="App_Beschreibung" xml:space="preserve"><value>Copia de seguridad de archivos y carpetas</value></data>
+  <data name="Menuezeile" xml:space="preserve"><value>Barra de menús</value></data>
+  <data name="Menu_Datei" xml:space="preserve"><value>&amp;Archivo</value></data>
+  <data name="Menu_Darstellung" xml:space="preserve"><value>Apa&amp;riencia</value></data>
+  <data name="Menu_Hilfe" xml:space="preserve"><value>A&amp;yuda</value></data>
+  <data name="Menu_Neu" xml:space="preserve"><value>&amp;Nuevo</value></data>
+  <data name="Menu_Oeffnen" xml:space="preserve"><value>&amp;Abrir …</value></data>
+  <data name="Menu_Speichern" xml:space="preserve"><value>&amp;Guardar</value></data>
+  <data name="Menu_SpeichernUnter" xml:space="preserve"><value>Guardar &amp;como …</value></data>
+  <data name="Menu_Verknuepfung" xml:space="preserve"><value>Crear acceso directo en el &amp;escritorio …</value></data>
+  <data name="Menu_Protokollordner" xml:space="preserve"><value>Abrir carpeta de &amp;registros</value></data>
+  <data name="Menu_Beenden" xml:space="preserve"><value>&amp;Salir</value></data>
+  <data name="Menu_Befehlszeile" xml:space="preserve"><value>&amp;Línea de comandos y Programador de tareas …</value></data>
+  <data name="Menu_Webseite" xml:space="preserve"><value>HubeSoft en la &amp;web (hubesoft.de)</value></data>
+  <data name="Menu_Ueber" xml:space="preserve"><value>A&amp;cerca de {0} …</value></data>
+  <data name="Karte_Quellen" xml:space="preserve"><value>Orígenes</value></data>
+  <data name="Knopf_Ordner" xml:space="preserve"><value>Añadir car&amp;peta …</value></data>
+  <data name="Knopf_Dateien" xml:space="preserve"><value>Añadir archiv&amp;os …</value></data>
+  <data name="Knopf_Entfernen" xml:space="preserve"><value>&amp;Quitar seleccionados</value></data>
+  <data name="Spalte_Pfad" xml:space="preserve"><value>Ruta</value></data>
+  <data name="Spalte_Art" xml:space="preserve"><value>Tipo</value></data>
+  <data name="Spalte_Ergebnis" xml:space="preserve"><value>Resultado</value></data>
+  <data name="Liste_Info" xml:space="preserve"><value>Carpetas y archivos que se van a copiar, con el resultado de la última ejecución. Supr quita las entradas seleccionadas.</value></data>
+  <data name="Ablage_Haupt" xml:space="preserve"><value>Arrastre aquí las carpetas o archivos que desea copiar</value></data>
+  <data name="Ablage_Unter" xml:space="preserve"><value>o haga clic aquí para elegir una carpeta</value></data>
+  <data name="Ablage_Name" xml:space="preserve"><value>Añadir carpeta: o arrastre aquí carpetas y archivos</value></data>
+  <data name="Art_Ordner" xml:space="preserve"><value>carpeta con subcarpetas</value></data>
+  <data name="Art_Datei" xml:space="preserve"><value>archivo individual</value></data>
+  <data name="Ein_Eintrag" xml:space="preserve"><value>1 entrada</value></data>
+  <data name="Anzahl_Eintraege" xml:space="preserve"><value>{0} entradas</value></data>
+  <data name="Feld_Ziel" xml:space="preserve"><value>Carpeta de &amp;destino:</value></data>
+  <data name="Knopf_Durchsuchen" xml:space="preserve"><value>E&amp;xaminar …</value></data>
+  <data name="Name_ZielWaehlen" xml:space="preserve"><value>Elegir carpeta de destino</value></data>
+  <data name="Name_Ziel" xml:space="preserve"><value>Carpeta de destino</value></data>
+  <data name="Info_Ziel" xml:space="preserve"><value>Unidad o carpeta de destino de la copia, p. ej. E:\ o \\servidor\recurso</value></data>
+  <data name="Feld_Unterordner" xml:space="preserve"><value>Su&amp;bcarpeta en el destino:</value></data>
+  <data name="Name_Unterordner" xml:space="preserve"><value>Subcarpeta en el destino</value></data>
+  <data name="Hinweis_Unterordner" xml:space="preserve"><value>Carpeta del destino donde se guarda la copia (opcional)</value></data>
+  <data name="Feld_Kopieren" xml:space="preserve"><value>Copiar:</value></data>
+  <data name="Wahl_Geaenderte" xml:space="preserve"><value>solo archivos &amp;modificados y nuevos</value></data>
+  <data name="Wahl_Alle" xml:space="preserve"><value>&amp;todos los archivos</value></data>
+  <data name="Feld_Optionen" xml:space="preserve"><value>Opciones:</value></data>
+  <data name="Option_Laufwerk" xml:space="preserve"><value>&amp;Letras de unidad como carpetas (Disk_C)</value></data>
+  <data name="Option_Archivbit" xml:space="preserve"><value>&amp;Evaluar el bit de archivo y restablecerlo</value></data>
+  <data name="Option_Ordnerzeit" xml:space="preserve"><value>&amp;Conservar las fechas de las carpetas (creación, modificación) del origen</value></data>
+  <data name="Info_Laufwerk" xml:space="preserve"><value>Crea en el destino una carpeta por unidad, p. ej. Disk_C</value></data>
+  <data name="Info_Archivbit" xml:space="preserve"><value>Copia además los archivos con el bit de archivo activado y lo desactiva después</value></data>
+  <data name="Info_Ordnerzeit" xml:space="preserve"><value>Las carpetas del destino reciben las mismas fechas de creación y modificación que en el origen, no la de la copia</value></data>
+  <data name="Feld_Fehlergrenze" xml:space="preserve"><value>Límite de errore&amp;s:</value></data>
+  <data name="Name_Fehlergrenze" xml:space="preserve"><value>Límite de errores</value></data>
+  <data name="Name_FehlergrenzePfeile" xml:space="preserve"><value>Aumentar o reducir el límite de errores</value></data>
+  <data name="Hinweis_Fehlergrenze" xml:space="preserve"><value>errores; después se cancela la copia</value></data>
+  <data name="Feld_Wiederholungen" xml:space="preserve"><value>Reintentos si &amp;hay errores:</value></data>
+  <data name="Name_Wiederholungen" xml:space="preserve"><value>Reintentos si hay errores</value></data>
+  <data name="Name_WiederholungenPfeile" xml:space="preserve"><value>Aumentar o reducir los reintentos</value></data>
+  <data name="Hinweis_Wiederholungen" xml:space="preserve"><value>Veces que se vuelve a intentar un archivo tras un error (0 a 100)</value></data>
+  <data name="Feld_Parallel" xml:space="preserve"><value>Copias sim&amp;ultáneas:</value></data>
+  <data name="Name_Parallel" xml:space="preserve"><value>Copias simultáneas</value></data>
+  <data name="Name_ParallelPfeile" xml:space="preserve"><value>Aumentar o reducir las copias simultáneas</value></data>
+  <data name="Hinweis_Parallel" xml:space="preserve"><value>archivos a la vez (1 para discos duros clásicos, más para SSD y unidades de red)</value></data>
+  <data name="Beispiel" xml:space="preserve"><value>Ejemplo: {0}  →  {1}</value></data>
+  <data name="Beispiel_Quelle" xml:space="preserve"><value>C:\Datos</value></data>
+  <data name="Beispiel_Ungueltig" xml:space="preserve"><value>La carpeta de destino contiene caracteres no válidos.</value></data>
+  <data name="Name_AktuelleDatei" xml:space="preserve"><value>Archivo actual</value></data>
+  <data name="Name_Fortschritt" xml:space="preserve"><value>Progreso de la copia</value></data>
+  <data name="Knopf_Protokoll" xml:space="preserve"><value>&amp;Ver registro</value></data>
+  <data name="Knopf_Starten" xml:space="preserve"><value>Iniciar copia de se&amp;guridad</value></data>
+  <data name="Knopf_Abbrechen" xml:space="preserve"><value>Ca&amp;ncelar</value></data>
+  <data name="Name_Starten" xml:space="preserve"><value>Iniciar la copia de seguridad</value></data>
+  <data name="Name_Abbrechen" xml:space="preserve"><value>Cancelar la copia de seguridad</value></data>
+  <data name="Auftrag_Neu" xml:space="preserve"><value>Nuevo trabajo</value></data>
+  <data name="Auftrag_Geaendert" xml:space="preserve"><value>{0} (modificado)</value></data>
+  <data name="Kopf_Untertitel" xml:space="preserve"><value>Copia de archivos y carpetas  ·  Trabajo: {0}</value></data>
+  <data name="Kopf_Name" xml:space="preserve"><value>{0}: copia de archivos y carpetas. Trabajo: {1}</value></data>
+  <data name="Status_Bereit" xml:space="preserve"><value>Listo.</value></data>
+  <data name="Status_BereitLeer" xml:space="preserve"><value>Listo: añada carpetas o archivos.</value></data>
+  <data name="Status_KeineNeuen" xml:space="preserve"><value>No hay orígenes nuevos: ya están en la lista.</value></data>
+  <data name="Status_EineHinzu" xml:space="preserve"><value>1 origen añadido.</value></data>
+  <data name="Status_Hinzu" xml:space="preserve"><value>{0} orígenes añadidos.</value></data>
+  <data name="Status_EineEntfernt" xml:space="preserve"><value>1 origen quitado.</value></data>
+  <data name="Status_Entfernt" xml:space="preserve"><value>{0} orígenes quitados.</value></data>
+  <data name="Status_Abbruch" xml:space="preserve"><value>Cancelando …</value></data>
+  <data name="Status_Zaehlt" xml:space="preserve"><value>Copia en curso: contando archivos …</value></data>
+  <data name="Status_Wartet" xml:space="preserve"><value>en espera</value></data>
+  <data name="Status_Gesichert" xml:space="preserve"><value>copiando …</value></data>
+  <data name="Fortschritt_Zaehlen" xml:space="preserve"><value>Contando archivos … {0}</value></data>
+  <data name="Fortschritt_Ordnerzeit" xml:space="preserve"><value>Aplicando fechas de carpetas … {0} de {1} carpetas</value></data>
+  <data name="Fortschritt_Kopieren" xml:space="preserve"><value>{0} de {1} archivos comprobados · {2} copiados · errores: {3}</value></data>
+  <data name="Zeile_Kopiert" xml:space="preserve"><value>{0} de {1} copiados</value></data>
+  <data name="Zeile_Fehler" xml:space="preserve"><value>, errores: {0}</value></data>
+  <data name="Zeile_Abgebrochen" xml:space="preserve"><value> – cancelado</value></data>
+  <data name="Zeile_NichtAusgefuehrt" xml:space="preserve"><value>no ejecutado</value></data>
+  <data name="Zeile_NichtBearbeitet" xml:space="preserve"><value>no procesado</value></data>
+  <data name="Protokoll_Gespeichert" xml:space="preserve"><value>El registro se ha guardado; «Ver registro» lo abre.</value></data>
+  <data name="Protokoll_Fehlt" xml:space="preserve"><value>No se pudo escribir el registro.</value></data>
+  <data name="Details_Protokoll" xml:space="preserve"><value>{0} Detalles en el registro.</value></data>
+  <data name="Kontrast_Hinweis" xml:space="preserve"><value>Hay un tema de contraste de Windows activo y tiene prioridad.</value></data>
+  <data name="Auftrag_Filter" xml:space="preserve"><value>Trabajos de copia (*.bu)|*.bu|Todos los archivos (*.*)|*.*</value></data>
+  <data name="Auftrag_FilterSpeichern" xml:space="preserve"><value>Trabajos de copia (*.bu)|*.bu</value></data>
+  <data name="Alle_Dateien" xml:space="preserve"><value>Todos los archivos (*.*)|*.*</value></data>
+  <data name="Dialog_Oeffnen" xml:space="preserve"><value>Abrir trabajo de copia</value></data>
+  <data name="Dialog_Speichern" xml:space="preserve"><value>Guardar trabajo de copia</value></data>
+  <data name="Datei_Vorschlag" xml:space="preserve"><value>Copia.bu</value></data>
+  <data name="Dialog_Ziel" xml:space="preserve"><value>Elija la carpeta de destino de la copia</value></data>
+  <data name="Dialog_Quellordner" xml:space="preserve"><value>Elija la carpeta que desea copiar (con subcarpetas)</value></data>
+  <data name="Dialog_Quelldateien" xml:space="preserve"><value>Elija archivos sueltos para copiar</value></data>
+  <data name="Auftrag_NichtLesen" xml:space="preserve"><value>No se puede leer el trabajo «{0}»:
+{1}</value></data>
+  <data name="Auftrag_NichtSpeichern" xml:space="preserve"><value>No se puede guardar el trabajo:
+{0}</value></data>
+  <data name="Frage_Aenderungen" xml:space="preserve"><value>¿Guardar los cambios del trabajo «{0}»?</value></data>
+  <data name="Frage_Quelle" xml:space="preserve"><value>Añada al menos una carpeta o un archivo como origen.</value></data>
+  <data name="Frage_Ziel" xml:space="preserve"><value>Indique una carpeta de destino.</value></data>
+  <data name="Verknuepfung_Info" xml:space="preserve"><value>Ejecutar el trabajo de copia {0}</value></data>
+  <data name="Verknuepfung_Erstellt" xml:space="preserve"><value>Acceso directo «{0}» creado en el escritorio.</value></data>
+  <data name="Verknuepfung_Fehler" xml:space="preserve"><value>No se puede crear el acceso directo:
+{0}</value></data>
+  <data name="Ueber_Text" xml:space="preserve"><value>{0}  Versión {1} (64 bits)
+Copia archivos y carpetas mediante trabajos de copia.
+
+{2}
+Texto de la licencia: véase LICENSE.txt.
+
+Sitio web: {3}
+
+¿Abrir ahora el sitio web en el navegador?</value></data>
+  <data name="Ueber_Titel" xml:space="preserve"><value>Acerca de {0}</value></data>
+  <data name="Fehler_Browser" xml:space="preserve"><value>No se puede abrir el navegador:
+{0}
+
+Dirección: {1}</value></data>
+  <data name="Hilfe_Titel" xml:space="preserve"><value>{0}: ayuda</value></data>
+  <data name="Befehlszeile_Titel" xml:space="preserve"><value>Línea de comandos y Programador de tareas</value></data>
+  <data name="Auftrag_NichtGefunden" xml:space="preserve"><value>No se ha encontrado el trabajo «{0}».</value></data>
+  <data name="Auftrag_SchonOffen" xml:space="preserve"><value>El trabajo «{0}» ya está abierto en otra ventana.</value></data>
+  <data name="Hilfe_Text" xml:space="preserve"><value>Uso:  HS-Backup.exe [trabajo.bu] [/auto]
+
+sin parámetros	Abre el último trabajo utilizado para editarlo
+		(en el primer inicio, el trabajo predeterminado default.bu).
+cfg		igual que sin parámetros (compatible con HS-Backup 1.x).
+trabajo.bu	Abre el trabajo e inicia la copia de inmediato.
+trabajo.bu /auto	Inicia la copia y cierra la ventana al terminar
+		sin preguntar: apto para el Programador de tareas.
+/lang:de|en|es|fr	Idioma para este inicio.
+?, /?, help	muestra esta ayuda.
+
+Códigos de salida: 0 = sin errores, 1 = con errores, 2 = cancelado,
+3 = trabajo no encontrado o no válido, 4 = el trabajo ya se está ejecutando.
+
+Sin ventana, con salida en la consola, incluso sin archivo .bu:
+HS-Backup-cli.exe /source C:\Datos /target E:\ (ayuda: HS-Backup-cli.exe /?)
+
+Registros: %LOCALAPPDATA%\HubeSoft\HS-Backup\Protokolle</value></data>
+  <data name="Err_KeinZiel" xml:space="preserve"><value>No se ha indicado ninguna carpeta de destino.</value></data>
+  <data name="Err_KeineQuellen" xml:space="preserve"><value>El trabajo no contiene orígenes.</value></data>
+  <data name="Err_ZielFehlt" xml:space="preserve"><value>No se puede acceder al destino «{0}» (la unidad no existe o la red está desconectada).</value></data>
+  <data name="Err_ZielAnlegen" xml:space="preserve"><value>No se puede crear la carpeta de destino «{0}»: {1}</value></data>
+  <data name="Err_Pfad" xml:space="preserve"><value>Ruta no válida: {0}</value></data>
+  <data name="Err_DateiFehlt" xml:space="preserve"><value>Archivo no encontrado.</value></data>
+  <data name="Err_OrdnerFehlt" xml:space="preserve"><value>Carpeta no encontrada.</value></data>
+  <data name="Err_Ordner" xml:space="preserve"><value>No se puede crear la carpeta de destino: {0}</value></data>
+  <data name="Err_Versuche" xml:space="preserve"><value>{0} (tras {1} intentos)</value></data>
+  <data name="Log_Titel" xml:space="preserve"><value>{0} {1}: registro de la copia de seguridad</value></data>
+  <data name="Log_Gestartet" xml:space="preserve"><value>Inicio</value></data>
+  <data name="Log_Dauer" xml:space="preserve"><value>Duración</value></data>
+  <data name="Log_Auftrag" xml:space="preserve"><value>Trabajo</value></data>
+  <data name="Log_NichtGespeichert" xml:space="preserve"><value>(sin guardar)</value></data>
+  <data name="Log_Ziel" xml:space="preserve"><value>Destino</value></data>
+  <data name="Log_Kopieren" xml:space="preserve"><value>Copiar</value></data>
+  <data name="Log_Alle" xml:space="preserve"><value>todos los archivos</value></data>
+  <data name="Log_Geaenderte" xml:space="preserve"><value>solo archivos modificados</value></data>
+  <data name="Log_Ordnerzeit" xml:space="preserve"><value>Fechas carpetas</value></data>
+  <data name="Log_OrdnerzeitJa" xml:space="preserve"><value>fechas (creación, modificación) tomadas del origen</value></data>
+  <data name="Log_OrdnerzeitNein" xml:space="preserve"><value>no conservadas</value></data>
+  <data name="Log_Wiederholen" xml:space="preserve"><value>Reintentos</value></data>
+  <data name="Log_WiederholenNein" xml:space="preserve"><value>no</value></data>
+  <data name="Log_WiederholenEinmal" xml:space="preserve"><value>1 vez por archivo tras un error</value></data>
+  <data name="Log_WiederholenBis" xml:space="preserve"><value>hasta {0} veces por archivo tras un error</value></data>
+  <data name="Log_Ergebnis" xml:space="preserve"><value>Resultado</value></data>
+  <data name="Log_NichtBegonnen" xml:space="preserve"><value>La ejecución no pudo comenzar:</value></data>
+  <data name="Log_Quellen" xml:space="preserve"><value>Orígenes</value></data>
+  <data name="Log_Quelle" xml:space="preserve"><value>{0} comprobados, {1} copiados ({2}), errores: {3}</value></data>
+  <data name="Log_Wiederholt" xml:space="preserve"><value>, {0} copiados solo tras reintentar</value></data>
+  <data name="Log_NichtBearbeitet" xml:space="preserve"><value>no procesado</value></data>
+  <data name="Log_Fehler" xml:space="preserve"><value>Errores ({0})</value></data>
+  <data name="Log_Befehlszeile" xml:space="preserve"><value>Línea de comandos</value></data>
+  <data name="Log_NameAuftrag" xml:space="preserve"><value>Trabajo</value></data>
+  <data name="Sum_NichtAusgefuehrt" xml:space="preserve"><value>no ejecutado: {0}</value></data>
+  <data name="Sum_Fertig" xml:space="preserve"><value>Terminado</value></data>
+  <data name="Sum_Abgebrochen" xml:space="preserve"><value>Cancelado</value></data>
+  <data name="Sum_Fehlergrenze" xml:space="preserve"><value>Cancelado (límite de errores superado)</value></data>
+  <data name="Sum_Kopiert" xml:space="preserve"><value>{0}: {1} de {2} archivos copiados ({3}), </value></data>
+  <data name="Sum_Wiederholt" xml:space="preserve"><value>{0} de ellos tras reintentar, </value></data>
+  <data name="Sum_Ende" xml:space="preserve"><value>errores: {0}, duración {1}.</value></data>
+  <data name="Einheiten" xml:space="preserve"><value>bytes|KB|MB|GB|TB</value></data>
+  <data name="Fehler_Zeile" xml:space="preserve"><value>Error: {0}</value></data>
+  <data name="Con_Hilfe" xml:space="preserve"><value>Ayuda:  {0} /?</value></data>
+  <data name="Con_Titel" xml:space="preserve"><value>{0} {1} - línea de comandos</value></data>
+  <data name="Con_LaeuftAuftrag" xml:space="preserve"><value>El trabajo "{0}" ya se está ejecutando.</value></data>
+  <data name="Con_LaeuftZiel" xml:space="preserve"><value>El trabajo para este destino ya se está ejecutando.</value></data>
+  <data name="Con_Gespeichert" xml:space="preserve"><value>Trabajo guardado: {0}</value></data>
+  <data name="Con_AusfuehrenMit" xml:space="preserve"><value>Ejecutar con: {0}</value></data>
+  <data name="Con_NichtSpeichern" xml:space="preserve"><value>No se puede guardar el trabajo: {0}</value></data>
+  <data name="Con_Auftrag" xml:space="preserve"><value>Trabajo:  {0}</value></data>
+  <data name="Con_Parameter" xml:space="preserve"><value>(parámetros de la línea de comandos)</value></data>
+  <data name="Con_Ziel" xml:space="preserve"><value>Destino:  {0}</value></data>
+  <data name="Con_QuellenAlle" xml:space="preserve"><value>Orígenes: {0}, se copian todos los archivos</value></data>
+  <data name="Con_QuellenGeaenderte" xml:space="preserve"><value>Orígenes: {0}, solo se copian los archivos modificados y nuevos</value></data>
+  <data name="Con_Quelle" xml:space="preserve"><value>{0} comprobados, {1} copiados ({2}), errores: {3}</value></data>
+  <data name="Con_Wiederholt" xml:space="preserve"><value>, {0} solo tras reintentar</value></data>
+  <data name="Con_WeitereFehler" xml:space="preserve"><value>... y {0} más, véase el registro.</value></data>
+  <data name="Con_Ergebnis" xml:space="preserve"><value>Resultado: {0}</value></data>
+  <data name="Con_Protokoll" xml:space="preserve"><value>Registro:  {0}</value></data>
+  <data name="Con_Zaehlt" xml:space="preserve"><value>Contando archivos ... {0}</value></data>
+  <data name="Con_Ordnerzeit" xml:space="preserve"><value>Aplicando fechas de carpetas ... {0} de {1}</value></data>
+  <data name="Con_Fortschritt" xml:space="preserve"><value>{0} de {1} comprobados, {2} copiados, {3} errores</value></data>
+  <data name="Cli_Unerwartet" xml:space="preserve"><value>Parámetro inesperado "{0}": solo se puede indicar un trabajo (orígenes con /source).</value></data>
+  <data name="Cli_Unbekannt" xml:space="preserve"><value>Modificador desconocido "{0}".</value></data>
+  <data name="Cli_NichtGefunden" xml:space="preserve"><value>No se ha encontrado el trabajo "{0}".</value></data>
+  <data name="Cli_NichtLesbar" xml:space="preserve"><value>No se puede leer el trabajo "{0}": {1}</value></data>
+  <data name="Cli_WederNoch" xml:space="preserve"><value>No se ha indicado ni un trabajo ni un origen (/source).</value></data>
+  <data name="Cli_KeineQuellen" xml:space="preserve"><value>El trabajo no contiene orígenes.</value></data>
+  <data name="Cli_KeinZiel" xml:space="preserve"><value>No se ha indicado ninguna carpeta de destino (/target).</value></data>
+  <data name="Cli_PfadFehlt" xml:space="preserve"><value>Falta la ruta en {0}.</value></data>
+  <data name="Cli_PfadUngueltig" xml:space="preserve"><value>Ruta no válida en {0}: "{1}" ({2})</value></data>
+  <data name="Cli_WertFehlt" xml:space="preserve"><value>Falta el valor después de {0}.</value></data>
+  <data name="Cli_ZahlAb" xml:space="preserve"><value>{0} espera un número entero a partir de {1} (indicado: "{2}").</value></data>
+  <data name="Cli_ZahlVonBis" xml:space="preserve"><value>{0} espera un número entero de {1} a {2} (indicado: "{3}").</value></data>
+  <data name="Cli_Hilfe" xml:space="preserve"><value>Uso:
+  HS-Backup-cli.exe trabajo.bu [opciones]
+  HS-Backup-cli.exe /source &lt;ruta&gt; [/source &lt;ruta&gt; ...] /target &lt;carpeta&gt; [opciones]
+
+  trabajo.bu            trabajo de copia (como lo guarda HS-Backup); sin ruta se
+                        busca también en la carpeta de datos y junto al exe.
+  /source &lt;ruta&gt;        carpeta (con subcarpetas) o archivo; se admiten varios.
+  /target &lt;carpeta&gt;     carpeta de destino (unidad, carpeta o \\servidor\recurso).
+
+Opciones (completan o sustituyen los ajustes del trabajo):
+  /folder &lt;nombre&gt;      subcarpeta en el destino.
+  /all                  copiar todos los archivos (predeterminado: solo los
+                        modificados y nuevos).
+  /changed              copiar solo archivos modificados y nuevos.
+  /drivefolders         una carpeta por unidad en el destino (Disk_C ...).
+  /archivebit           evaluar el bit de archivo y restablecerlo.
+  /foldertime           conservar las fechas de las carpetas (creación,
+                        modificación) del origen (predeterminado).
+  /nofoldertime         no conservar las fechas de las carpetas.
+  /errorlimit &lt;n&gt;       cancelar tras más de n errores (predeterminado 1000).
+  /retries &lt;n&gt;          reintentos por archivo tras un error, 0-100
+                        (predeterminado 1).
+  /parallel &lt;n&gt;         copiar tantos archivos a la vez, 1-32 (predeterminado 4;
+                        1 para un disco duro clásico).
+  /save &lt;archivo.bu&gt;    guardar el trabajo como archivo .bu sin iniciar la copia.
+  /silent               sin indicador de progreso, solo el resultado.
+  /lang:de|en|es|fr     idioma de esta llamada.
+  /?                    esta ayuda.
+
+Los modificadores pueden empezar por / o -. Ponga entre "..." las rutas con espacios.
+Los modificadores alemanes de versiones anteriores (/quelle, /ziel ...) siguen valiendo.
+Una ruta se trata como carpeta si existe como tal o termina en \.
+
+Códigos de salida: 0 = sin errores, 1 = con errores, 2 = cancelado (Ctrl+C),
+                   3 = trabajo o parámetro no válido, 4 = ya se está ejecutando.
+
+Ejemplo:
+  HS-Backup-cli.exe /source "C:\Datos" /source C:\Mail\post.pst /target E:\ /folder Copia</value></data>
+</root>

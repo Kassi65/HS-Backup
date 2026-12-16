@@ -260,7 +260,7 @@ namespace HubeSoft.Backup
             private readonly DropZone owner;
             public DropZoneAccessible(DropZone owner) : base(owner) { this.owner = owner; }
             public override AccessibleRole Role => AccessibleRole.PushButton;
-            public override string DefaultAction => "Drücken";
+            public override string DefaultAction => HubeSoft.Design.DesignTexte.T("Knopf_Druecken");
             public override void DoDefaultAction() => owner.Activated?.Invoke(owner, EventArgs.Empty);
         }
     }

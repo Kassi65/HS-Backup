@@ -4,12 +4,17 @@
   <PropertyGroup>
     <OutputType>Library</OutputType>
     <AssemblyName>HSBackup.Core</AssemblyName>
-    <AssemblyTitle>HS-Backup – Kopierlogik</AssemblyTitle>
-    <Description>Gemeinsame Kopierlogik von HS-Backup.</Description>
+    <AssemblyTitle>HS-Backup – copy engine</AssemblyTitle>
+    <Description>Shared copy engine of HS-Backup.</Description>
   </PropertyGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="HSBackup.Tests" />
+  </ItemGroup>
+
+  <!-- Sprachwahl aus dem HubeSoft-Design: hier übersetzt, damit auch die Befehlszeile sie nutzt -->
+  <ItemGroup>
+    <Compile Include="..\HSBackup\Design\Sprache.cs" Link="Sprache.cs" />
   </ItemGroup>
 
 </Project>

@@ -1,10 +1,11 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using HubeSoft.Design;
 using Xunit;
 
 namespace HubeSoft.Backup.Tests
@@ -17,6 +18,7 @@ namespace HubeSoft.Backup.Tests
 
         public BackupEngineTests()
         {
+            Sprache.Setzen("de");   // die Prüfungen erwarten deutsche Meldungen
             src = Path.Combine(root, "quelle");
             dst = Path.Combine(root, "ziel");
             Directory.CreateDirectory(src);

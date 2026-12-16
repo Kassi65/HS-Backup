@@ -12,11 +12,13 @@
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
 
-    <Version>2.3.2</Version>
+    <Version>2.4.0</Version>
+    <!-- Texte ohne Sprachkennung (Texte.resx) sind englisch -->
+    <NeutralLanguage>en</NeutralLanguage>
     <Product>HS-Backup</Product>
     <Company>HubeSoft</Company>
     <Authors>HubeSoft</Authors>
-    <Copyright>Copyright © 1999–2026 HubeSoft – MIT-Lizenz</Copyright>
+    <Copyright>Copyright © 1999–2026 HubeSoft – MIT License</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://hubesoft.de</PackageProjectUrl>
     <RepositoryUrl>https://github.com/Kassi65/HS-Backup</RepositoryUrl>

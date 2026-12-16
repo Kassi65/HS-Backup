@@ -1,7 +1,8 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using HubeSoft.Design;
 
 namespace HubeSoft.Backup
 {
@@ -11,10 +12,16 @@ namespace HubeSoft.Backup
     /// </summary>
     internal static class Settings
     {
-        private static readonly string FilePath = Path.Combine(AppInfo.DataFolder, "einstellungen.ini");
+        private static readonly string FilePath = AppInfo.SettingsFile;
 
         private const string ThemeKey = "Darstellung";
         private const string LastJobKey = "LetzterAuftrag";
+        private const string LanguageKey = "Sprache";
+
+        /// <summary>Gewählte Sprache; Standard: wie Windows.</summary>
+        public static string LoadLanguage() => Get(LanguageKey) ?? Sprache.System;
+
+        public static void SaveLanguage(string code) => Set(LanguageKey, code);
 
         public static ThemeMode LoadTheme() =>
             Enum.TryParse(Get(ThemeKey), true, out ThemeMode mode) ? mode : ThemeMode.System;

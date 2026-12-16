@@ -1,8 +1,10 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Windows.Forms;
+using HubeSoft.Design;
+using static HubeSoft.Backup.Texte;
 
 namespace HubeSoft.Backup
 {
@@ -11,26 +13,16 @@ namespace HubeSoft.Backup
         /// <summary>Exitcodes: 0 = fehlerfrei, 1 = Fehler, 2 = abgebrochen, 3 = Auftrag fehlt/ungültig, 4 = läuft bereits.</summary>
         public const int ExitJobMissing = 3, ExitAlreadyRunning = 4;
 
-        public const string HelpText =
-            "Aufruf:  HS-Backup.exe [Auftrag.bu] [/auto]\n\n" +
-            "ohne Parameter\tÖffnet den zuletzt verwendeten Auftrag zum Bearbeiten\n" +
-            "\t\t(beim ersten Start den Standardauftrag default.bu).\n" +
-            "cfg\t\twie ohne Parameter (Kompatibilität mit HS-Backup 1.x).\n" +
-            "Auftrag.bu\tÖffnet den Auftrag und startet das Backup sofort.\n" +
-            "Auftrag.bu /auto\tStartet das Backup und schließt das Fenster danach\n" +
-            "\t\tohne Rückfrage – geeignet für die Windows-Aufgabenplanung.\n" +
-            "?, /?, help\tzeigt diese Hilfe.\n\n" +
-            "Exitcodes: 0 = fehlerfrei, 1 = mit Fehlern, 2 = abgebrochen,\n" +
-            "3 = Auftrag nicht gefunden oder ungültig, 4 = Auftrag läuft bereits.\n\n" +
-            "Ohne Fenster mit Ausgabe in der Konsole – auch ganz ohne .bu-Datei:\n" +
-            "HS-Backup-cli.exe /quelle C:\\Daten /ziel E:\\ (Hilfe: HS-Backup-cli.exe /?)\n\n" +
-            "Protokolle: %LOCALAPPDATA%\\HubeSoft\\HS-Backup\\Protokolle";
+        /// <summary>Hilfe zur Befehlszeile der Oberfläche in der aktiven Sprache.</summary>
+        public static string HelpText => T("Hilfe_Text");
 
         [STAThread]
         private static int Main(string[] args)
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+            // gespeicherte bzw. Windows-Sprache; /lang:de|en|es|fr hat Vorrang
+            args = Sprache.Start(args, Settings.LoadLanguage());
 
             bool auto = args.Any(a => IsSwitch(a, "auto"));
             string[] rest = args.Where(a => !IsSwitch(a, "auto")).ToArray();
@@ -38,7 +30,7 @@ namespace HubeSoft.Backup
 
             if (first == "?" || IsSwitch(first, "?") || IsSwitch(first, "h") || first.Equals("help", StringComparison.OrdinalIgnoreCase))
             {
-                MessageBox.Show(HelpText, AppInfo.Name + " – Hilfe", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(HelpText, F("Hilfe_Titel", AppInfo.Name), MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return 0;
             }
 
@@ -50,7 +42,7 @@ namespace HubeSoft.Backup
             if (jobPath == null)
             {
                 if (!auto)
-                    MessageBox.Show($"Der Auftrag „{first}“ wurde nicht gefunden.\n\n{HelpText}", AppInfo.Name,
+                    MessageBox.Show(F("Auftrag_NichtGefunden", first) + "\n\n" + HelpText, AppInfo.Name,
                         MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return ExitJobMissing;
             }
@@ -64,7 +56,7 @@ namespace HubeSoft.Backup
                 if (!owned)
                 {
                     if (!auto)
-                        MessageBox.Show($"Der Auftrag „{Path.GetFileName(jobPath)}“ ist bereits in einem anderen Fenster geöffnet.",
+                        MessageBox.Show(F("Auftrag_SchonOffen", Path.GetFileName(jobPath)),
                             AppInfo.Name, MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return ExitAlreadyRunning;
                 }

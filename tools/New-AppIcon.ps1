@@ -3,7 +3,12 @@
   Erzeugt src\HSBackup\app.ico (16–256 px, PNG-komprimiert): Laufwerk mit orangefarbenem Pfeil
   (Daten werden gesichert), Hintergrund im Blau von HS-HEIC2JPG.
   Nur nötig, wenn sich das Symbol ändern soll – app.ico liegt fertig im Projekt.
+  Zusätzlich entsteht dasselbe Motiv als Projekt-Logo (PNG, 512 px, z. B. für SourceForge).
 #>
+param(
+    [string]$Logo = (Join-Path $PSScriptRoot '..\docs\logo-512.png'),
+    [int]$LogoGroesse = 512
+)
 Add-Type -AssemblyName System.Drawing
 $ziel     = Join-Path $PSScriptRoot '..\src\HSBackup\app.ico'
 $groessen = 16, 24, 32, 48, 64, 128, 256
@@ -19,7 +24,7 @@ function New-RundRechteck([float]$x, [float]$y, [float]$b, [float]$h, [float]$r)
     $p
 }
 
-$pngs = foreach ($s in $groessen) {
+function New-SymbolPng([int]$s) {
     $bmp = New-Object System.Drawing.Bitmap($s, $s)
     $g = [System.Drawing.Graphics]::FromImage($bmp)
     $g.SmoothingMode = 'AntiAlias'
@@ -67,6 +72,8 @@ $pngs = foreach ($s in $groessen) {
     , $ms.ToArray()
 }
 
+$pngs = foreach ($s in $groessen) { , (New-SymbolPng $s) }
+
 # ICO-Datei zusammensetzen: Header, Verzeichnis, PNG-Daten
 $out = New-Object System.IO.MemoryStream
 $w = New-Object System.IO.BinaryWriter($out)
@@ -84,3 +91,7 @@ foreach ($daten in $pngs) { $w.Write($daten) }
 $w.Flush()
 [System.IO.File]::WriteAllBytes([System.IO.Path]::GetFullPath($ziel), $out.ToArray())
 Write-Host "Symbol geschrieben: $([System.IO.Path]::GetFullPath($ziel))"
+
+$logoPfad = [System.IO.Path]::GetFullPath($Logo)
+[System.IO.File]::WriteAllBytes($logoPfad, (New-SymbolPng $LogoGroesse))
+Write-Host "Logo geschrieben: $logoPfad"

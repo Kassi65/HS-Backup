@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using HubeSoft.Design;
 using Xunit;
 
 namespace HubeSoft.Backup.Tests
@@ -7,6 +8,9 @@ namespace HubeSoft.Backup.Tests
     /// <summary>Auswertung der Befehlszeile von HS-Backup-cli.exe (ohne Dateizugriffe, außer beim Auftrag).</summary>
     public sealed class CliOptionsTests
     {
+        // Die Prüfungen erwarten deutsche Meldungen – unabhängig von der Systemsprache (z. B. englischer Build-Server)
+        public CliOptionsTests() => Sprache.Setzen("de");
+
         /// <summary>Als Ordner gelten in den Tests nur Pfade, die „Ordner“ enthalten.</summary>
         private static CliOptions Parse(params string[] args) =>
             CliOptions.Parse(args, resolveJob: _ => null, isDirectory: p => p.Contains("Ordner"));

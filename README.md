@@ -156,6 +156,17 @@ dotnet test tests\HSBackup.Tests          # tests only
 
 The version is maintained only in `src\Directory.Build.props` (for `HS-Backup.exe`, `HS-Backup-cli.exe` and `HSBackup.Core.dll`). The folder `legacy\vb6` contains the source code of the Visual Basic 6 version 1.x for reference.
 
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+- Committers and reviewers: [Kassi65](https://github.com/Kassi65)
+- Approvers: [Kassi65](https://github.com/Kassi65)
+
+Program files and setup are built from this repository by GitHub Actions ([release.yml](.github/workflows/release.yml)) and signed through SignPath; every signing request is approved manually.
+
+Privacy policy: This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
+
 ## License
 
 HS-Backup is released under the [MIT License](LICENSE.txt) – © 1999–2026 [HubeSoft](https://hubesoft.de).

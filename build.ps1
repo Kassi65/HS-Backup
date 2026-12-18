@@ -8,9 +8,9 @@
   Programmname (<AssemblyName>) steht in src\HSBackup\HSBackup.csproj, die Version (<Version>)
   ausschließlich in src\Directory.Build.props (gilt für Oberfläche, Befehlszeile und Core).
   Voraussetzung zum Bauen: .NET SDK (zum Ausführen der exe nicht nötig), Internet beim ersten Lauf.
-  -OhneTests überspringt die automatischen Tests, -OhneSetup das Installationsprogramm.
+  -OhneTests überspringt die automatischen Tests.
 #>
-param([switch]$OhneTests, [switch]$OhneSetup)
+param([switch]$OhneTests)
 $ErrorActionPreference = 'Stop'
 $root    = $PSScriptRoot
 $projekt = Join-Path $root 'src\HSBackup\HSBackup.csproj'
@@ -60,8 +60,6 @@ Get-ChildItem -LiteralPath $paket -File |
 $zip = "$paket.zip"
 if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }
 Compress-Archive -Path $paket -DestinationPath $zip
-
-if ($OhneSetup) { Write-Host "Fertig: $paket`n        $zip"; return }
 
 # Installationsprogramm mit Inno Setup 6 (https://jrsoftware.org/isinfo.php)
 $iscc = @("$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe",
